@@ -1,0 +1,21 @@
+Sorcerers — hosted build source notice
+======================================
+
+Upstream project: https://github.com/lorgan3/sorcerers
+Author: Lorgan3 and contributors
+License: GNU General Public License v3.0 (see ./LICENSE)
+
+Exact upstream commit used for this hosted build:
+0f45c4920321c0a3a14de30fe5cf44131a38da89
+
+This directory contains the production build of Sorcerers (static files) distributed
+under GPL-3.0. The corresponding source archive for this build is provided at:
+./source.tar.gz
+
+Build steps used:
+1. yarn install --ignore-scripts
+2. yarn atlas-packer      # generates public/atlas.json
+3. npx vite build         # outputs dist/
+
+Original source is also available at:
+https://github.com/lorgan3/sorcerers/tree/0f45c4920321c0a3a14de30fe5cf44131a38da89

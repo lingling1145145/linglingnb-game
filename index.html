@@ -2,2425 +2,1014 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#060912">
-<title>霓虹乱斗 · NEON BRAWL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LINGLING ARCADE · 现成联机游戏 & 开源成品库</title>
+<meta name="description" content="《Sorcerers》好友联机魔法对战 + 100 多款 MIT 开源成品网页游戏，即点即玩。">
 <style>
   :root {
-    --bg: #050812;
-    --panel: rgba(12, 20, 36, 0.86);
-    --line: rgba(125, 211, 252, 0.18);
-    --cyan: #5eead4;
-    --blue: #60a5fa;
-    --violet: #a78bfa;
-    --pink: #f472b6;
-    --amber: #fbbf24;
-    --text: #eef6ff;
-    --muted: #8fa4c0;
+    --bg: #060815;
+    --bg-soft: #0b1024;
+    --panel: rgba(14, 19, 42, .68);
+    --panel-strong: rgba(16, 22, 48, .88);
+    --line: rgba(255, 255, 255, .09);
+    --line-strong: rgba(255, 255, 255, .16);
+    --text: #f4f7ff;
+    --muted: #9aa7c7;
+    --muted-2: #6f7da0;
+    --teal: #5ef2d6;
+    --blue: #6aa9ff;
+    --violet: #9a7bff;
+    --amber: #ffbf69;
+    --pink: #ff7eb6;
+    --radius: 24px;
+    --shadow: 0 24px 80px rgba(0, 0, 0, .45);
+    --maxw: 1180px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
   body {
-    display: flex; align-items: center; justify-content: center; padding: 10px;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -3;
     background:
-      radial-gradient(900px 560px at 15% -12%, rgba(34, 211, 238, 0.18), transparent 62%),
-      radial-gradient(820px 560px at 92% 112%, rgba(139, 92, 246, 0.2), transparent 64%),
-      #050811;
-  }
-  .stage {
-    position: relative; width: min(1240px, 100%); height: min(94dvh, 800px);
-    border-radius: 26px; overflow: hidden; background: #070c17;
-    border: 1px solid rgba(148, 197, 255, 0.18);
-    box-shadow: 0 32px 96px rgba(0,0,0,.58), 0 0 0 1px rgba(255,255,255,.03) inset, 0 1px 0 rgba(255,255,255,.12) inset;
-    touch-action: none; user-select: none;
-  }
-  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
-  body.touch canvas { cursor: default; }
-  .vignette {
-    position: absolute; inset: 0; pointer-events: none; z-index: 1;
-    background: radial-gradient(circle at 50% 45%, transparent 46%, rgba(2,5,12,.45) 100%),
-      linear-gradient(180deg, rgba(3,7,15,.36), transparent 16%, transparent 82%, rgba(3,7,15,.42));
+      radial-gradient(ellipse 60% 55% at 8% 0%, rgba(94, 242, 214, .13), transparent 60%),
+      radial-gradient(ellipse 55% 55% at 96% 10%, rgba(154, 123, 255, .16), transparent 62%),
+      radial-gradient(ellipse 60% 50% at 50% 108%, rgba(255, 126, 182, .10), transparent 65%),
+      linear-gradient(180deg, #060815 0%, #070a1a 50%, #050712 100%);
   }
 
-  /* ===== Overlays & panels ===== */
-  .overlay {
-    position: absolute; inset: 0; display: grid; place-items: center; padding: 16px;
-    background: rgba(4, 8, 16, 0.68); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    z-index: 10; opacity: 1; visibility: visible;
-    transition: opacity .22s ease, visibility .22s ease; overflow: auto;
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 80%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 80%);
   }
-  .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-  .panel {
-    width: min(560px, 100%); padding: 26px 24px 22px; border-radius: 26px;
-    background: linear-gradient(160deg, rgba(24, 38, 64, 0.95), rgba(8, 15, 29, 0.96)), rgba(8,15,29,.96);
-    border: 1px solid rgba(148, 197, 255, 0.2);
-    box-shadow: 0 26px 90px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255,255,255,.12) inset;
-    text-align: center;
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { width: min(var(--maxw), calc(100% - 44px)); margin: 0 auto; }
+
+  /* ---------- nav ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 14px 0;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    background: rgba(6, 8, 21, .62);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
   }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 800;
+    letter-spacing: .09em;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--teal), var(--blue) 55%, var(--violet));
+    color: #050814;
+    font-size: 17px;
+    font-weight: 900;
+    box-shadow: 0 8px 28px rgba(94, 242, 214, .3);
+  }
+
+  .brand i { color: var(--teal); font-style: normal; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .nav-links a {
+    padding: 8px 13px;
+    border-radius: 999px;
+    transition: .2s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, .07);
+  }
+
+  .nav-links .nav-cta {
+    margin-left: 6px;
+    padding: 9px 16px;
+    color: #071018;
+    font-weight: 750;
+    background: linear-gradient(135deg, var(--teal), #9df7e5);
+    box-shadow: 0 8px 26px rgba(94, 242, 214, .22);
+  }
+
+  .nav-links .nav-cta:hover { background: #8bf6e3; color: #071018; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding: 76px 0 54px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    align-items: center;
+    gap: 48px;
+  }
+
   .eyebrow {
-    display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px;
-    font-size: 11px; letter-spacing: .16em; color: #99f6e4;
-    background: rgba(45, 212, 191, 0.09); border: 1px solid rgba(45, 212, 191, 0.24);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(94, 242, 214, .28);
+    background: rgba(94, 242, 214, .08);
+    color: #a6f8e9;
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: .04em;
   }
-  h1.title {
-    margin: 14px 0 6px; font-size: clamp(32px, 5.4vw, 48px); line-height: 1.04;
-    background: linear-gradient(100deg, #e0f2fe 0%, #5eead4 34%, #818cf8 70%, #f0abfc 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px rgba(94, 242, 214, .15);
+    animation: pulse 2.2s infinite;
   }
-  .sub { margin: 0 auto 16px; max-width: 430px; color: #a9bdd8; font-size: 14px; line-height: 1.7; }
-  .field-label { display: block; text-align: left; margin: 12px 0 6px; font-size: 11px; letter-spacing: .08em; color: var(--muted); }
-  .input {
-    width: 100%; height: 46px; padding: 0 14px; border-radius: 13px; color: #f4f9ff; font-size: 15px;
-    background: rgba(5, 11, 22, 0.72); border: 1px solid rgba(148, 197, 255, 0.2); outline: none;
-    transition: border-color .15s ease, box-shadow .15s ease;
+
+  @keyframes pulse {
+    50% { box-shadow: 0 0 0 8px rgba(94, 242, 214, 0); }
   }
-  .input:focus { border-color: rgba(94, 234, 212, 0.55); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12); }
-  .input.code { text-transform: uppercase; letter-spacing: .24em; font-weight: 800; text-align: center; font-size: 18px; }
+
+  h1 {
+    margin-top: 22px;
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    font-weight: 850;
+  }
+
+  .grad {
+    background: linear-gradient(100deg, var(--teal) 0%, var(--blue) 46%, var(--violet) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-copy {
+    margin-top: 20px;
+    max-width: 570px;
+    color: var(--muted);
+    font-size: 16.5px;
+    line-height: 1.85;
+  }
+
+  .hero-copy strong { color: #e8efff; font-weight: 700; }
+
+  .hero-actions {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
   .btn {
-    border: 0; border-radius: 15px; padding: 14px 18px; font-size: 16px; font-weight: 800; letter-spacing: .03em;
-    color: #05131b; cursor: pointer; background: linear-gradient(100deg, #5eead4, #60a5fa 52%, #a78bfa);
-    box-shadow: 0 14px 38px rgba(96, 165, 250, 0.32), 0 1px 0 rgba(255,255,255,.5) inset;
-    transition: transform .14s ease, box-shadow .14s ease, opacity .14s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 50px;
+    padding: 0 24px;
+    border-radius: 15px;
+    font-size: 15.5px;
+    font-weight: 780;
+    letter-spacing: .01em;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
   }
-  .btn:hover { transform: translateY(-1px); }
-  .btn:active { transform: scale(.985); }
-  .btn:disabled { opacity: .48; cursor: not-allowed; transform: none; }
-  .btn.ghost {
-    color: #dbeafe; background: rgba(8, 16, 31, 0.7); border: 1px solid rgba(148, 197, 255, 0.2);
-    box-shadow: none; font-weight: 700; font-size: 14px;
-  }
-  .btn.small { padding: 10px 13px; font-size: 13px; border-radius: 12px; }
-  .btn.danger { color: #ffe4e6; background: rgba(127, 29, 29, 0.45); border: 1px solid rgba(251, 113, 133, 0.35); box-shadow: none; }
-  .menu-panel { width: min(620px, 100%); }
-  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-  .menu-card {
-    padding: 15px 14px; border-radius: 18px; text-align: left;
-    background: rgba(7, 14, 28, 0.62); border: 1px solid rgba(148, 197, 255, 0.13);
-  }
-  .menu-card h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 7px; }
-  .menu-card p { margin: 0 0 11px; color: #9fb5d2; font-size: 12px; line-height: 1.55; }
-  .join-row { display: flex; gap: 8px; }
-  .join-row .input { flex: 1; min-width: 0; }
-  .join-row .btn { flex: 0 0 auto; padding-left: 16px; padding-right: 16px; }
-  .solo-strip { margin-top: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 16px; background: rgba(7,14,28,.5); border: 1px solid rgba(148,197,255,.12); text-align: left; }
-  .solo-strip span { font-size: 12px; color: #9fb5d2; line-height: 1.5; }
-  .solo-strip b { color: #f1f7ff; display: block; font-size: 14px; }
-  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 13px; }
-  .rule { padding: 10px 8px; border-radius: 13px; background: rgba(7,14,28,.55); border: 1px solid rgba(148,197,255,.11); font-size: 12px; color: #c6d7ef; line-height: 1.5; text-align: left; }
-  .rule b { display: block; color: #f4f8ff; margin-bottom: 2px; font-size: 13px; }
-  .status-line { min-height: 20px; margin-top: 10px; font-size: 12px; color: #93f5e5; }
-  .status-line.err { color: #fda4af; }
 
-  /* Lobby */
-  .room-code-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 2px; }
-  .room-code {
-    font-size: clamp(34px, 7vw, 56px); font-weight: 900; letter-spacing: .18em; color: #f8fbff;
-    font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(94, 234, 212, 0.45);
-  }
-  .lobby-btns { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
-  .lobby-players { display: grid; gap: 8px; margin: 4px 0 14px; }
-  .slot-row {
-    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 9px 11px; border-radius: 14px;
-    background: rgba(7, 14, 28, 0.62); border: 1px solid rgba(148, 197, 255, 0.12); text-align: left;
-  }
-  .slot-color { width: 10px; height: 34px; border-radius: 6px; flex: 0 0 auto; box-shadow: 0 0 14px currentColor; }
-  .slot-name { flex: 1; font-size: 14px; font-weight: 700; color: #f2f8ff; }
-  .slot-tag { font-size: 10px; padding: 3px 7px; border-radius: 7px; letter-spacing: .06em; color: #99f6e4; background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.2); }
-  .slot-tag.ai { color: #fde68a; background: rgba(251,191,36,.09); border-color: rgba(251,191,36,.2); }
-  .slot-tag.empty { color: #8fa4c0; background: rgba(148,163,184,.08); border-color: rgba(148,163,184,.16); }
-  .toggle-row { display: flex; align-items: center; gap: 9px; justify-content: center; margin: 2px 0 14px; font-size: 13px; color: #b8cbe4; }
-  .toggle-row input { width: 17px; height: 17px; accent-color: #5eead4; }
-  .lobby-note { font-size: 12px; color: #8fa4c0; margin: 10px 0; min-height: 18px; }
-  .lobby-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+  .btn:hover { transform: translateY(-2px); }
 
-  /* ===== Game HUD ===== */
-  .game-hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-  .game-hud.hidden { display: none; }
-  .scoreboard {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 7px; max-width: 94vw; flex-wrap: nowrap; overflow-x: auto;
-    padding: 3px; pointer-events: none;
+  .btn-primary {
+    color: #051018;
+    background: linear-gradient(135deg, #5ef2d6 0%, #74d5ff 52%, #9a7bff 120%);
+    box-shadow: 0 14px 42px rgba(94, 242, 214, .26), inset 0 1px 0 rgba(255,255,255,.45);
   }
-  .score-chip {
-    display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 11px;
-    background: rgba(7, 13, 25, 0.7); border: 1px solid rgba(148, 197, 255, 0.15);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    font-size: 11px; white-space: nowrap; min-width: 0;
-  }
-  .score-chip.me { border-color: rgba(94, 234, 212, 0.6); box-shadow: 0 0 18px rgba(94, 234, 212, 0.16); }
-  .score-chip.dead { opacity: .5; }
-  .score-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); flex: 0 0 auto; }
-  .score-name { max-width: 76px; overflow: hidden; text-overflow: ellipsis; color: #cfe1f8; }
-  .score-kills { font-weight: 900; color: #f8fbff; font-variant-numeric: tabular-nums; }
-  .match-info {
-    position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 999px;
-    background: rgba(7, 13, 25, 0.52); border: 1px solid rgba(148, 197, 255, 0.12);
-    font-size: 11px; color: #a9bdd8; white-space: nowrap;
-  }
-  .match-info b { color: #99f6e4; font-size: 12px; font-variant-numeric: tabular-nums; }
-  .own-hud {
-    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
-    width: min(340px, 70vw); padding: 8px 11px; border-radius: 14px;
-    background: rgba(7, 13, 25, 0.66); border: 1px solid rgba(148, 197, 255, 0.14);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
-  .own-bar-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 4px; }
-  .own-bar-row strong { color: #f4f9ff; font-variant-numeric: tabular-nums; }
-  .hp-bar { height: 8px; border-radius: 99px; background: rgba(148,163,184,.18); overflow: hidden; }
-  .hp-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #fb7185, #f472b6 45%, #facc15); transition: width .12s linear; }
-  .power-row { display: flex; gap: 6px; margin-top: 6px; min-height: 18px; flex-wrap: wrap; }
-  .power-tag { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.22); color: #99f6e4; }
-  .power-tag.shield { color: #bfdbfe; border-color: rgba(96,165,250,.3); background: rgba(59,130,246,.12); }
-  .respawn-box {
-    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
-    padding: 12px 22px; border-radius: 15px; background: rgba(35, 8, 20, 0.76);
-    border: 1px solid rgba(251, 113, 133, 0.4); color: #ffe4e6; font-size: 14px; font-weight: 700;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none;
-  }
-  .respawn-box.show { display: block; }
-  .kill-feed {
-    position: absolute; left: 14px; top: 70px; display: flex; flex-direction: column; gap: 5px;
-    max-width: 44vw; font-size: 11px;
-  }
-  .kill-line {
-    align-self: flex-start; padding: 5px 8px; border-radius: 8px;
-    background: rgba(7, 13, 25, 0.58); border: 1px solid rgba(148, 197, 255, 0.12);
-    color: #cfe1f8; animation: feedIn .2s ease;
-  }
-  @keyframes feedIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-  .emote-bar {
-    position: absolute; right: 14px; bottom: 90px; display: flex; flex-direction: column; gap: 6px;
-    pointer-events: auto;
-  }
-  .emote-bar button {
-    padding: 6px 9px; border-radius: 9px; font-size: 11px; color: #cfe1f8; cursor: pointer;
-    background: rgba(7, 13, 25, 0.56); border: 1px solid rgba(148, 197, 255, 0.16);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  .emote-bar button:hover { background: rgba(28, 44, 72, 0.78); }
-  .hud-round-btn {
-    position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 12px;
-    border: 1px solid rgba(148, 197, 255, 0.18); background: rgba(7, 13, 25, 0.62);
-    color: #dbeafe; font-size: 16px; display: grid; place-items: center; pointer-events: auto; cursor: pointer;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  .hud-quit-btn { right: auto; left: 12px; color: #fda4af; font-size: 14px; }
-  .dash-btn {
-    position: absolute; right: 18px; bottom: 18px; width: 70px; height: 70px; border-radius: 50%;
-    border: 1px solid rgba(94, 234, 212, 0.45);
-    background: radial-gradient(circle at 35% 30%, rgba(94, 234, 212, 0.34), rgba(9, 19, 34, 0.84));
-    color: #d8fff8; font-size: 12px; font-weight: 800; letter-spacing: .08em;
-    display: none; place-items: center; pointer-events: auto; cursor: pointer; z-index: 7;
-    box-shadow: 0 0 28px rgba(45, 212, 191, 0.22);
-  }
-  .dash-btn.cooling { opacity: .42; }
-  body.touch .dash-btn { display: grid; }
-  .hint-bar {
-    position: absolute; left: 14px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px;
-    max-width: 56vw; pointer-events: none;
-  }
-  .hint-key { font-size: 10px; color: #a7bdd9; padding: 5px 8px; border-radius: 8px; background: rgba(7,13,25,.48); border: 1px solid rgba(148,197,255,.13); }
-  body.touch .hint-bar { display: none; }
-  .joystick {
-    position: absolute; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%;
-    border: 1px solid rgba(125, 211, 252, 0.38); background: rgba(12, 24, 44, 0.3);
-    box-shadow: 0 0 30px rgba(56,189,248,.12) inset; pointer-events: none; z-index: 7;
-    opacity: 0; visibility: hidden; transition: opacity .12s ease;
-  }
-  .joystick.show { opacity: 1; visibility: visible; }
-  .joystick i {
-    position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
-    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #bff8ff, #5eead4 45%, #3b82f6);
-    box-shadow: 0 0 22px rgba(94, 234, 212, 0.55);
-  }
-  .joystick.aim { border-color: rgba(244, 114, 182, 0.42); }
-  .joystick.aim i { background: radial-gradient(circle at 35% 30%, #ffe4f2, #f472b6 45%, #a855f7); box-shadow: 0 0 22px rgba(244,114,182,.55); }
 
-  /* End screen */
-  .end-title { margin: 14px 0 5px; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; }
-  .end-title.win { background: linear-gradient(100deg, #fef3c7, #fde68a 28%, #5eead4 60%, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .end-title.lose { background: linear-gradient(100deg, #ffe4e6, #fda4af 40%, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .board { display: grid; gap: 6px; margin: 16px 0; }
-  .board-row {
-    display: grid; grid-template-columns: 28px 1fr 48px 48px; align-items: center; gap: 6px;
-    padding: 9px 10px; border-radius: 12px; background: rgba(7,14,28,.6); border: 1px solid rgba(148,197,255,.12);
-    font-size: 13px; text-align: left;
-  }
-  .board-row.win { border-color: rgba(253, 224, 71, 0.5); background: rgba(60, 45, 8, 0.28); }
-  .board-row .rank { color: #8fa4c0; font-size: 11px; }
-  .board-row .bname { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .board-row .bnum { text-align: center; font-variant-numeric: tabular-nums; color: #f4f9ff; }
-  .board-row .bnum small { display: block; font-size: 9px; color: #8fa4c0; font-weight: 400; }
-  .toast {
-    position: absolute; left: 50%; top: 18px; transform: translate(-50%, -20px);
-    padding: 9px 16px; border-radius: 12px; background: rgba(35, 8, 20, 0.86);
-    border: 1px solid rgba(251, 113, 133, 0.45); color: #ffe4e6; font-size: 13px; z-index: 20;
-    opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease; pointer-events: none;
-    max-width: 88vw; text-align: center;
-  }
-  .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .btn-primary:hover { box-shadow: 0 18px 52px rgba(94, 242, 214, .38), inset 0 1px 0 rgba(255,255,255,.5); }
 
-  @media (max-width: 660px) {
-    body { padding: 0; }
-    .stage { width: 100%; height: 100dvh; border-radius: 0; border: 0; }
-    .panel { padding: 22px 16px 18px; border-radius: 22px; }
-    .menu-grid { grid-template-columns: 1fr; }
-    .rules { grid-template-columns: 1fr; }
-    .rule { display: flex; gap: 8px; align-items: center; padding: 8px 10px; }
-    .rule b { margin: 0; flex: 0 0 auto; }
-    .solo-strip { flex-direction: column; align-items: stretch; }
-    .scoreboard { top: 8px; gap: 4px; max-width: calc(100vw - 96px); }
-    .score-chip { padding: 5px 6px; font-size: 9.5px; gap: 4px; }
-    .score-name { max-width: 42px; }
-    .match-info { top: 44px; font-size: 10px; }
-    .hud-round-btn { top: 8px; right: 8px; width: 32px; height: 32px; font-size: 14px; }
-    .hud-quit-btn { left: 8px; right: auto; }
-    .own-hud { bottom: 10px; width: min(300px, 64vw); }
-    .emote-bar { right: 8px; bottom: 104px; }
-    .emote-bar button { padding: 5px 7px; font-size: 10px; }
-    .kill-feed { top: 66px; left: 8px; max-width: 58vw; }
-    .hint-bar { display: none; }
+  .btn-ghost {
+    color: #dbe5ff;
+    background: rgba(255, 255, 255, .055);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: blur(10px);
+  }
+
+  .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+
+  .hero-stats {
+    margin-top: 34px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .035);
+    color: #b8c5e4;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .stat-pill b { color: var(--text); font-weight: 750; }
+
+  .source-note {
+    margin-top: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--muted-2);
+    font-size: 12.5px;
+    line-height: 1.7;
+    max-width: 540px;
+  }
+
+  .source-note::before {
+    content: "i";
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    font-size: 10px;
+    font-weight: 800;
+    color: #cbd6f2;
+  }
+
+  /* hero visual */
+  .hero-visual { position: relative; }
+
+  .visual-glow {
+    position: absolute;
+    inset: 8% -4% -6% 4%;
+    background: linear-gradient(135deg, rgba(94, 242, 214, .26), rgba(154, 123, 255, .32));
+    filter: blur(52px);
+    opacity: .65;
+    z-index: -1;
+  }
+
+  .browser-frame {
+    position: relative;
+    border-radius: 22px;
+    padding: 10px;
+    background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
+    border: 1px solid rgba(255, 255, 255, .15);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.16);
+    transform: perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
+    transition: transform .35s ease;
+  }
+
+  .browser-frame:hover { transform: perspective(1200px) rotateY(0) rotateX(0) translateY(-3px); }
+
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 5px 11px;
+  }
+
+  .tl { width: 10px; height: 10px; border-radius: 50%; background: #ff6b7a; }
+  .tl.y { background: #ffc857; }
+  .tl.g { background: #59e28d; }
+
+  .address {
+    flex: 1;
+    margin-left: 9px;
+    padding: 5px 12px;
+    border-radius: 9px;
+    background: rgba(5, 8, 20, .6);
+    border: 1px solid rgba(255,255,255,.08);
+    color: #9fb0d7;
+    font-size: 11px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: #0b1024;
+  }
+
+  .live-tag {
+    position: absolute;
+    top: 44px;
+    left: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(5, 9, 22, .76);
+    border: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(10px);
+    font-size: 11px;
+    font-weight: 700;
+    color: #dff9f3;
+  }
+
+  .live-tag .dot { width: 6px; height: 6px; }
+
+  .float-card {
+    position: absolute;
+    left: -22px;
+    bottom: -22px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: rgba(10, 15, 34, .86);
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 16px 46px rgba(0,0,0,.45);
+    backdrop-filter: blur(16px);
+    font-size: 12px;
+  }
+
+  .float-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, rgba(94,242,214,.22), rgba(154,123,255,.25));
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 16px;
+  }
+
+  .float-card b { display: block; font-size: 12.5px; }
+  .float-card span { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+
+  /* ---------- sections ---------- */
+  section { padding: 56px 0; scroll-margin-top: 84px; }
+
+  .sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 26px;
+  }
+
+  .kicker {
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin-top: 8px;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.18;
+    letter-spacing: -.025em;
+    font-weight: 830;
+  }
+
+  .sec-desc {
+    margin-top: 9px;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  /* feature card */
+  .feature-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--line-strong);
+    background:
+      radial-gradient(ellipse 55% 100% at 0% 0%, rgba(94, 242, 214, .13), transparent 60%),
+      radial-gradient(ellipse 55% 100% at 100% 100%, rgba(154, 123, 255, .17), transparent 62%),
+      var(--panel);
+    box-shadow: var(--shadow);
+    padding: 34px;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .feature-tile {
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .035);
+  }
+
+  .tile-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+    background: rgba(94, 242, 214, .12);
+    border: 1px solid rgba(94, 242, 214, .22);
+    color: var(--teal);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+
+  .feature-tile h3 { font-size: 16px; margin-bottom: 6px; }
+  .feature-tile p { color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+
+  /* steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .step {
+    position: relative;
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+    background: rgba(6, 10, 24, .55);
+    border: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: #051018;
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 13px;
+  }
+
+  .step h3 { font-size: 15.5px; margin-bottom: 5px; }
+  .step p { color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+  .step code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,.08);
+    color: #d7e3ff;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 12px;
+  }
+
+  .tip-line {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(255, 255, 255, .11);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted-2);
+    font-size: 12.5px;
+  }
+
+  .text-link {
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 13.5px;
+    transition: .18s;
+  }
+
+  .text-link:hover { color: #b5fff4; }
+
+  /* library */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .game-card {
+    --c: #5ef2d6;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 230px;
+    padding: 19px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .09);
+    background:
+      radial-gradient(ellipse 75% 60% at 100% 0%, color-mix(in srgb, var(--c) 17%, transparent), transparent 68%),
+      var(--panel);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--c) 42%, transparent);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, .35), 0 0 0 1px color-mix(in srgb, var(--c) 14%, transparent);
+  }
+
+  .game-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .game-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #06101a;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -.03em;
+    background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #ffffff 25%));
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--c) 22%, transparent);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: color-mix(in srgb, var(--c) 82%, white 15%);
+    border: 1px solid color-mix(in srgb, var(--c) 34%, transparent);
+    background: color-mix(in srgb, var(--c) 11%, transparent);
+  }
+
+  .game-card h3 { font-size: 17px; letter-spacing: -.01em; }
+
+  .game-card p {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12.8px;
+    line-height: 1.72;
+    flex: 1;
+  }
+
+  .game-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+  }
+
+  .tag {
+    color: var(--muted-2);
+    font-size: 11.5px;
+    font-weight: 650;
+  }
+
+  .play-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: color-mix(in srgb, var(--c) 84%, white 14%);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .play-link::after {
+    content: "↗";
+    transition: transform .18s ease;
+  }
+
+  .game-card:hover .play-link::after { transform: translate(2px, -2px); }
+
+  .collection-bar {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background:
+      radial-gradient(ellipse 45% 100% at 100% 50%, rgba(94, 242, 214, .12), transparent 70%),
+      var(--panel);
+  }
+
+  .collection-bar b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .collection-bar span { color: var(--muted); font-size: 13px; }
+
+  .collection-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .btn-sm {
+    min-height: 42px;
+    padding: 0 17px;
+    border-radius: 12px;
+    font-size: 13.5px;
+  }
+
+  /* footer */
+  footer {
+    padding: 36px 0 46px;
+    color: var(--muted-2);
+    font-size: 12.5px;
+  }
+
+  .footer-box {
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    display: grid;
+    gap: 8px;
+  }
+
+  .footer-box a {
+    color: #9fb2dc;
+    text-decoration: underline;
+    text-decoration-color: rgba(159, 178, 220, .32);
+    text-underline-offset: 3px;
+  }
+
+  .footer-box a:hover { color: var(--teal); }
+
+  .footer-brand {
+    font-weight: 800;
+    color: #dbe5ff;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+
+  /* reveal */
+  .reveal { transition: opacity .65s ease, transform .65s ease; }
+  .reveal.on { opacity: 1; transform: none; }
+
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; gap: 38px; padding-top: 48px; }
+    .hero-visual { max-width: 720px; }
+    .browser-frame { transform: none; }
+    .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+
+  @media (max-width: 680px) {
+    .wrap { width: min(var(--maxw), calc(100% - 28px)); }
+    header { padding: 10px 0; }
+    .brand { font-size: 12.5px; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+    .nav-links .nav-cta { padding: 8px 12px; font-size: 12.5px; margin-left: 0; }
+    .hero { padding: 34px 0 38px; gap: 30px; }
+    h1 { font-size: clamp(34px, 10vw, 48px); margin-top: 16px; }
+    .hero-copy { font-size: 15px; }
+    .hero-actions { margin-top: 24px; }
+    .btn { width: 100%; }
+    .hero-stats { margin-top: 24px; gap: 8px; }
+    .stat-pill { padding: 7px 10px; font-size: 12px; }
+    .float-card { left: 10px; bottom: -18px; padding: 9px 11px; }
+    .float-icon { width: 30px; height: 30px; }
+    .live-tag { top: 38px; left: 16px; }
+    section { padding: 38px 0; }
+    .feature-panel { padding: 22px 18px; border-radius: 22px; }
+    .feature-grid, .steps { grid-template-columns: 1fr; }
+    .sec-head { display: block; margin-bottom: 18px; }
+    .game-grid { grid-template-columns: 1fr; gap: 12px; }
+    .game-card { min-height: 0; padding: 17px; }
+    .collection-bar { padding: 18px; }
+    .collection-actions .btn { width: auto; }
+    .footer-box { gap: 7px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
-<main class="stage" id="stage">
-  <canvas id="game"></canvas>
-  <div class="vignette"></div>
 
-  <!-- ===== 游戏 HUD ===== -->
-  <div class="game-hud hidden" id="gameHud">
-    <div class="scoreboard" id="scoreboard"></div>
-    <div class="match-info"><b id="matchTimer">3:00</b><span>先得 8 分获胜</span><span id="modeTag"></span></div>
-    <div class="kill-feed" id="killFeed"></div>
-    <div class="respawn-box" id="respawnBox">重新部署 <b id="respawnNum">3.0</b>s</div>
-    <div class="own-hud">
-      <div class="own-bar-row"><span>生命</span><strong id="ownHpText">100</strong></div>
-      <div class="hp-bar"><i id="ownHpBar"></i></div>
-      <div class="power-row" id="ownPowers"></div>
-    </div>
-    <div class="hint-bar">
-      <span class="hint-key">WASD / 方向键移动</span>
-      <span class="hint-key">鼠标瞄准 · 按住左键射击</span>
-      <span class="hint-key">空格冲刺</span>
-    </div>
-    <div class="emote-bar" id="emoteBar">
-      <button type="button" data-msg="GG">GG</button>
-      <button type="button" data-msg="来啊">来啊</button>
-      <button type="button" data-msg="小心">小心</button>
-      <button type="button" data-msg="漂亮">漂亮</button>
-    </div>
-    <button class="hud-round-btn hud-quit-btn" id="quitBtn" title="退出对局">✕</button>
-    <button class="hud-round-btn" id="soundBtn" title="音效开关">🔊</button>
-    <button class="dash-btn" id="dashBtn">冲刺</button>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <span class="brand-mark">L</span>
+        <span>LINGLING <i>ARCADE</i></span>
+      </a>
+      <div class="nav-links">
+        <a href="#feature">主推联机</a>
+        <a href="#library">成品游戏库</a>
+        <a href="#howto">联机教程</a>
+        <a class="nav-cta" href="./sorcerers/">开始联机 →</a>
+      </div>
+    </nav>
   </div>
+</header>
 
-  <div class="joystick" id="joyL"><i></i></div>
-  <div class="joystick aim" id="joyR"><i></i></div>
-  <div class="toast" id="toast"></div>
+<main>
+  <div class="wrap">
 
-  <!-- ===== 主菜单 ===== -->
-  <section class="overlay" id="menuOverlay">
-    <div class="panel menu-panel">
-      <div class="eyebrow">4-PLAYER ONLINE ARENA</div>
-      <h1 class="title">霓虹乱斗</h1>
-      <p class="sub">4 人实时联机乱斗：滑步、瞄准、开火、抢强化，率先拿下 8 次击杀获胜。创建房间把房间码发给朋友即可开打。</p>
-      <label class="field-label" for="nameInput">你的昵称</label>
-      <input class="input" id="nameInput" maxlength="10" placeholder="输入 1-10 个字符" autocomplete="off">
-      <div class="menu-grid">
-        <div class="menu-card">
-          <h3>🌐 创建房间</h3>
-          <p>生成 4 位房间码，可邀请 1-3 位朋友加入；空位自动由 AI 补满。</p>
-          <button class="btn" id="createBtn" style="width:100%">创建联机房间</button>
+    <!-- HERO -->
+    <section class="hero" aria-label="主推游戏 Sorcerers">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>现成开源成品 · 真人在线联机</span>
+        <h1>现成的联机大作，<br><span class="grad">现在就开打。</span></h1>
+        <p class="hero-copy">
+          <strong>《Sorcerers》</strong>是一款受 Worms 启发的回合制魔法炮击对战。不用下载、不用注册——创建房间，把 4 位房间码发给朋友，就能跨设备开一局真正的对战。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./sorcerers/">立即进入 Sorcerers <span>→</span></a>
+          <a class="btn btn-ghost" href="#library">还有哪些成品 ↓</a>
         </div>
-        <div class="menu-card">
-          <h3>🚪 加入房间</h3>
-          <p>输入朋友发来的 4 位房间码，立即进入同一个战场。</p>
-          <div class="join-row">
-            <input class="input code" id="roomInput" maxlength="4" placeholder="房间码" autocomplete="off" autocapitalize="characters">
-            <button class="btn" id="joinBtn">加入</button>
+        <div class="hero-stats">
+          <span class="stat-pill"><b>2–4 人</b> 联机</span>
+          <span class="stat-pill"><b>5 张</b> 官方地图</span>
+          <span class="stat-pill"><b>手机 / 电脑</b> 可玩</span>
+          <span class="stat-pill"><b>0 安装</b> 点开即玩</span>
+        </div>
+        <p class="source-note">本站不搞“自制小游戏”：主推游戏直接采用开源成品 lorgan3/sorcerers（GPL-3.0），下方游戏库来自 MIT 开源的 mini-browser-games。</p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-glow"></div>
+        <div class="browser-frame">
+          <div class="browser-bar">
+            <span class="tl"></span><span class="tl y"></span><span class="tl g"></span>
+            <span class="address">linglingnb.bbroot.com/sorcerers</span>
+          </div>
+          <img class="shot" src="./assets/sorcerers-gameplay.png" alt="Sorcerers 联机对战实机画面" width="1280" height="720">
+          <span class="live-tag"><span class="dot"></span>实机画面</span>
+        </div>
+        <div class="float-card">
+          <span class="float-icon">⚡</span>
+          <div>
+            <b>房间码一键开黑</b>
+            <span>Host 建房 → 好友 Join → Start</span>
           </div>
         </div>
       </div>
-      <div class="solo-strip">
-        <span><b>先和 AI 练练手</b>单机 4 人乱斗，无需等待朋友加入。</span>
-        <button class="btn ghost small" id="soloBtn" style="flex:0 0 auto">单机对战 AI</button>
-      </div>
-      <div class="rules">
-        <div class="rule"><b>移动 / 瞄准</b>电脑 WASD + 鼠标；手机左摇杆移动、右摇杆瞄准（支持自动瞄准）</div>
-        <div class="rule"><b>技能</b>空格 / 右下按钮冲刺，短暂无敌；拾取强化道具</div>
-        <div class="rule"><b>目标</b>自由混战，率先拿到 8 次击杀获胜</div>
-      </div>
-      <div class="status-line" id="menuStatus"></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===== 房间大厅 ===== -->
-  <section class="overlay hidden" id="lobbyOverlay">
-    <div class="panel">
-      <div class="eyebrow">CUSTOM ROOM</div>
-      <h1 class="title" style="font-size:clamp(26px,4vw,36px);margin-bottom:0">联机房间</h1>
-      <div class="room-code-row"><span class="room-code" id="lobbyCode">----</span></div>
-      <div class="lobby-btns">
-        <button class="btn ghost small" id="copyCodeBtn">复制房间码</button>
-        <button class="btn ghost small" id="copyLinkBtn">复制邀请链接</button>
+    <!-- FEATURE -->
+    <section id="feature" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Main Event · 主推联机</span>
+          <h2>不是小游戏，是完整的一局对战。</h2>
+          <p class="sec-desc">回合制、地形破坏、法术组合与装备，再加好友房间——完整流程，直接托管在站内。</p>
+        </div>
       </div>
-      <div class="lobby-players" id="lobbyPlayers"></div>
-      <label class="toggle-row" id="botToggleRow">
-        <input type="checkbox" id="botFillToggle" checked>
-        <span>空位由 AI 补满（房主可设置）</span>
-      </label>
-      <div class="lobby-actions">
-        <button class="btn" id="startMatchBtn">开始对战</button>
-        <div class="lobby-note" id="lobbyWait" style="display:none">等待房主开始对战…</div>
-        <button class="btn ghost small danger" id="leaveBtn">离开房间</button>
-      </div>
-      <div class="status-line" id="lobbyStatus"></div>
-    </div>
-  </section>
 
-  <!-- ===== 结算 ===== -->
-  <section class="overlay hidden" id="endOverlay">
-    <div class="panel" style="width:min(500px,100%)">
-      <div class="eyebrow" id="endEyebrow">MATCH OVER</div>
-      <h1 class="end-title win" id="endTitle">胜利</h1>
-      <p class="sub" id="endSub">本局结束</p>
-      <div class="board" id="endBoard"></div>
-      <div class="lobby-actions">
-        <button class="btn" id="rematchBtn">再来一局</button>
-        <button class="btn ghost small" id="backLobbyBtn">返回房间</button>
-        <button class="btn ghost small danger" id="endLeaveBtn">离开</button>
+      <div class="feature-panel">
+        <div class="feature-grid">
+          <article class="feature-tile">
+            <div class="tile-ico">01</div>
+            <h3>真·好友联机</h3>
+            <p>点击 Host 生成 4 位房间码，好友在 Join game 输入即可加入同一局；也可以从公开大厅找房间。</p>
+          </article>
+          <article class="feature-tile">
+            <div class="tile-ico">02</div>
+            <h3>有策略的回合制</h3>
+            <p>45 秒一回合，10 分钟一局。走位、施法、破坏地形、抢装备，每一步都要算。</p>
+          </article>
+          <article class="feature-tile">
+            <div class="tile-ico">03</div>
+            <h3>点开就玩</h3>
+            <p>浏览器直接运行，电脑和手机都能开黑；不用下载客户端，也不用注册账号。</p>
+          </article>
+        </div>
+
+        <div id="howto" style="margin-top:30px; scroll-margin-top:90px;">
+          <span class="kicker">How to play · 联机三步</span>
+          <div class="steps">
+            <article class="step">
+              <span class="step-num">1</span>
+              <h3>进入游戏，创建房间</h3>
+              <p>打开 Sorcerers，点 <code>Host</code>，选择地图、对局时长和回合时长。</p>
+            </article>
+            <article class="step">
+              <span class="step-num">2</span>
+              <h3>把房间码发给朋友</h3>
+              <p>页面右侧会显示 4 位 <code>Room code</code>，发给好友就行。</p>
+            </article>
+            <article class="step">
+              <span class="step-num">3</span>
+              <h3>好友加入，开始对战</h3>
+              <p>好友点 <code>Join game</code> 输入房间码；房主点 <code>Start</code> 直接开打。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="tip-line">
+          <span>联机使用 PeerJS P2P 连接；若公共大厅加载较慢，直接填房间码加入最稳。</span>
+          <a class="text-link" href="./sorcerers/">进入游戏，创建房间 →</a>
+        </div>
       </div>
-      <div class="lobby-note" id="endWait" style="display:none">等待房主再来一局…</div>
-    </div>
-  </section>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="library" class="reveal">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">MIT Open Source · 成品游戏库</span>
+          <h2>这些，也都是别人做好的成品。</h2>
+          <p class="sec-desc">全部直接采用 MIT 开源网页游戏并托管在站内，单文件、无广告弹窗、点开即玩。挑一个感兴趣的试试。</p>
+        </div>
+      </div>
+
+      <div class="game-grid">
+        <a class="game-card" href="./mini-games/shan-hai.html" style="--c:#ff9f6b">
+          <div class="game-top">
+            <span class="game-mark">山海</span>
+            <span class="badge">SSS</span>
+          </div>
+          <h3>山海伏魔录</h3>
+          <p>三行者卡牌肉鸽：18 层分支地图、33 张双形态卡牌、12 件遗物、三位首领。选牌、构筑、渡劫。</p>
+          <div class="game-foot"><span class="tag">卡牌肉鸽</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/starforge-idle.html" style="--c:#ffcf6b">
+          <div class="game-top">
+            <span class="game-mark">星炉</span>
+            <span class="badge">SSS</span>
+          </div>
+          <h3>星炉工坊</h3>
+          <p>放置经营大循环：生产链、研究矩阵、专员、远航、自动战斗、装备与星核重启，越挂越上头。</p>
+          <div class="game-foot"><span class="tag">放置经营</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/ball-arena.html" style="--c:#74b9ff">
+          <div class="game-top">
+            <span class="game-mark">星团</span>
+            <span class="badge">SSS</span>
+          </div>
+          <h3>星团大作战</h3>
+          <p>吞噬竞技：自由、团队、生存、大逃杀、据点等模式；吞噬成长、分裂围猎，还有商店和铁匠铺。</p>
+          <div class="game-foot"><span class="tag">吞噬竞技</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/garden-front.html" style="--c:#74e8a6">
+          <div class="game-top">
+            <span class="game-mark">芽阵</span>
+            <span class="badge">SS</span>
+          </div>
+          <h3>芽阵前线</h3>
+          <p>塔防构筑：24 株植物、19 类敌人、六境 18 关选卡守线，四种挑战词条、无尽与每日模式。</p>
+          <div class="game-foot"><span class="tag">塔防构筑</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/tank-arena.html" style="--c:#ff7eb6">
+          <div class="game-top">
+            <span class="game-mark">霓虹</span>
+            <span class="badge">SS</span>
+          </div>
+          <h3>霓虹装甲</h3>
+          <p>坦克竞技：八种规则、六底盘六主炮、12 种局内模块、六系永久科技，支持车库存档码导入导出。</p>
+          <div class="game-foot"><span class="tag">坦克竞技</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/pulse-studio.html" style="--c:#b59bff">
+          <div class="game-top">
+            <span class="game-mark">脉冲</span>
+            <span class="badge">推荐</span>
+          </div>
+          <h3>脉冲音乐室</h3>
+          <p>自由编曲：写旋律、复制变奏、安排整曲；可保存完整工程、分享工程码，还能导出真正的 WAV。</p>
+          <div class="game-foot"><span class="tag">音乐创作</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/tiny-factory.html" style="--c:#ffb86b">
+          <div class="game-top">
+            <span class="game-mark">工区</span>
+            <span class="badge">A</span>
+          </div>
+          <h3>微型流水线</h3>
+          <p>自由建厂：种子矿区、自主产线、配方研究、筛选分流与堵塞诊断；暂停还能整机搬迁。</p>
+          <div class="game-foot"><span class="tag">自由建厂</span><span class="play-link">开始游戏</span></div>
+        </a>
+
+        <a class="game-card" href="./mini-games/development/echo-expedition.html" style="--c:#7fd7ff">
+          <div class="game-top">
+            <span class="game-mark">回声</span>
+            <span class="badge">测试版</span>
+          </div>
+          <h3>回声禁区</h3>
+          <p>回合潜入与撤离：看敌人预告避险，权衡载重与撤退，自由搜刮物资或完成灯塔行动链。</p>
+          <div class="game-foot"><span class="tag">回合潜入</span><span class="play-link">开始游戏</span></div>
+        </a>
+      </div>
+
+      <div class="collection-bar">
+        <div>
+          <b>还有 100+ 款现成网页游戏</b>
+          <span>卡牌肉鸽、塔防、自走棋、战棋、农场经营、弹幕射击、音乐、解谜……按玩法分类与评级整理。</span>
+        </div>
+        <div class="collection-actions">
+          <a class="btn btn-ghost btn-sm" href="./mini-games/index.html">查看全部 106 款 →</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
 </main>
 
+<footer>
+  <div class="wrap">
+    <div class="footer-box">
+      <div class="footer-brand">LINGLING ARCADE</div>
+      <div>本站只做成品收集与托管，不把半成品包装成“大作”。</div>
+      <div>主推《Sorcerers》by Lorgan3 · GPL-3.0 · <a href="./sorcerers/LICENSE">许可证</a> · <a href="./sorcerers/source.tar.gz">对应源码</a> · <a href="https://github.com/lorgan3/sorcerers" target="_blank" rel="noreferrer">上游仓库</a></div>
+      <div>《Mini Browser Games》by wangzifan396-wzf · MIT · <a href="./mini-games/LICENSE">许可证</a> · <a href="https://github.com/wangzifan396-wzf/mini-browser-games" target="_blank" rel="noreferrer">上游仓库</a></div>
+    </div>
+  </div>
+</footer>
+
 <script>
-(() => {
-  'use strict';
-
-  // ============================================================
-  // 基础常量
-  // ============================================================
-  const AW = 1400, AH = 1000;
-  const PR = 18;                 // 玩家半径
-  const BASE_SPEED = 255;
-  const DASH_SPEED = 900;
-  const DASH_TIME = 0.15;
-  const DASH_CD = 2.4;
-  const BULLET_SPEED = 720;
-  const BULLET_DMG = 18;
-  const KILLS_TO_WIN = 8;
-  const MATCH_SECONDS = 180;
-  const PEER_PREFIX = 'chaye-neonbrawl-v1-';
-  const ICE_CONFIG = {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' },
-      { urls: 'stun:stun.miwifi.com:3478' },
-    ],
-  };
-  const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const COLORS = ['#5eead4', '#f472b6', '#facc15', '#a78bfa'];
-  const COLOR_NAMES = ['青', '粉', '黄', '紫'];
-  const BOT_NAMES = ['AI 阿尔法', 'AI 贝塔', 'AI 伽马', 'AI 德尔塔'];
-  const SPAWNS = [
-    [110, 110], [1290, 110], [700, 90], [1290, 890], [110, 890], [700, 910],
-  ];
-  const WALLS = [
-    { x: 260, y: 240, w: 220, h: 48 },
-    { x: 920, y: 240, w: 220, h: 48 },
-    { x: 260, y: 712, w: 220, h: 48 },
-    { x: 920, y: 712, w: 220, h: 48 },
-    { x: 470, y: 430, w: 48, h: 180 },
-    { x: 882, y: 430, w: 48, h: 180 },
-    { x: 650, y: 440, w: 100, h: 120 },
-  ];
-  const PU_DEFS = {
-    heal: { name: '生命', icon: '+', color: '#4ade80' },
-    rapid: { name: '连射', icon: '≫', color: '#fbbf24' },
-    shield: { name: '护盾', icon: '◈', color: '#60a5fa' },
-    scatter: { name: '散弹', icon: '✹', color: '#f472b6' },
-  };
-  const PU_KEYS = Object.keys(PU_DEFS);
-
-  const $ = (id) => document.getElementById(id);
-  const stage = $('stage');
-  const canvas = $('game');
-  const ctx = canvas.getContext('2d');
-
-  const menuOverlay = $('menuOverlay'), lobbyOverlay = $('lobbyOverlay'), endOverlay = $('endOverlay');
-  const gameHud = $('gameHud'), scoreboardEl = $('scoreboard'), matchTimerEl = $('matchTimer'), modeTagEl = $('modeTag');
-  const ownHpText = $('ownHpText'), ownHpBar = $('ownHpBar'), ownPowers = $('ownPowers');
-  const respawnBox = $('respawnBox'), respawnNum = $('respawnNum'), killFeed = $('killFeed');
-  const nameInput = $('nameInput'), roomInput = $('roomInput'), menuStatus = $('menuStatus');
-  const createBtn = $('createBtn'), joinBtn = $('joinBtn'), soloBtn = $('soloBtn');
-  const lobbyCodeEl = $('lobbyCode'), lobbyPlayersEl = $('lobbyPlayers'), lobbyWait = $('lobbyWait');
-  const startMatchBtn = $('startMatchBtn'), botFillToggle = $('botFillToggle'), botToggleRow = $('botToggleRow');
-  const copyCodeBtn = $('copyCodeBtn'), copyLinkBtn = $('copyLinkBtn'), leaveBtn = $('leaveBtn'), lobbyStatus = $('lobbyStatus');
-  const endEyebrow = $('endEyebrow'), endTitle = $('endTitle'), endSub = $('endSub'), endBoard = $('endBoard');
-  const rematchBtn = $('rematchBtn'), backLobbyBtn = $('backLobbyBtn'), endLeaveBtn = $('endLeaveBtn'), endWait = $('endWait');
-  const toastEl = $('toast'), soundBtn = $('soundBtn'), dashBtn = $('dashBtn'), quitBtn = $('quitBtn');
-  const emoteBar = $('emoteBar');
-  const joyL = $('joyL'), joyR = $('joyR');
-
-  // ============================================================
-  // 运行状态
-  // ============================================================
-  const state = {
-    mode: 'menu',           // menu | lobby | playing | ended
-    role: null,             // host | client | solo
-    localId: 0,
-    W: 0, H: 0, DPR: 1,
-    isTouch: false,
-    muted: false,
-    lastTime: 0,
-    raf: 0,
-    peer: null,
-    conn: null,             // client -> host connection
-    connections: new Map(), // host: peerId -> { conn, slot }
-    room: { code: '', slots: [null, null, null, null], botFill: true, solo: false },
-    match: null,            // 房主本地权威对局
-    view: { time: 0, phase: 'playing', winner: -1, players: {}, bullets: [], powerups: [] },
-    tick: 0,
-    netAcc: 0,
-    simAcc: 0,
-    inputAcc: 0,
-    camera: { x: AW / 2, y: AH / 2, scale: 1 },
-    keys: new Set(),
-    mouse: { x: 0, y: 0, down: false, inside: false },
-    dashQueued: false,
-    touch: {
-      move: { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 },
-      aim: { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 },
-    },
-    particles: [],
-    trailAcc: 0,
-    toastTimer: 0,
-    connecting: false,
-    autoAim: true,
-    leaveConfirm: false,
-  };
-
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const round1 = (v) => Math.round(v * 10) / 10;
-  const round2 = (v) => Math.round(v * 100) / 100;
-
-  function makeCode() {
-    let s = '';
-    for (let i = 0; i < 4; i++) s += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
-    return s;
-  }
-  function normalizeCode(v) {
-    return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-  }
-  function sanitizeName(v) {
-    const s = String(v || '').replace(/[<>]/g, '').trim().slice(0, 10);
-    return s || '玩家' + Math.floor(rand(100, 999));
-  }
-  function slotColor(id) { return COLORS[id % COLORS.length]; }
-  function slotColorName(id) { return COLOR_NAMES[id % COLOR_NAMES.length]; }
-  function playerTitle(p) {
-    if (!p) return '';
-    return slotColorName(p.id) + '·' + (p.name || ('玩家' + (p.id + 1)));
-  }
-
-  function toast(msg, ms = 2600) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
-  }
-
-  // ============================================================
-  // 音效
-  // ============================================================
-  let audioCtx = null;
-  function tone(freq, dur, type = 'sine', vol = 0.035, slide = 0) {
-    if (state.muted) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), now + dur);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.025);
-    } catch (_) {}
-  }
-  function sfxShoot() { tone(560, 0.06, 'triangle', 0.018, 130); }
-  function sfxHit() { tone(220, 0.09, 'square', 0.025, -60); }
-  function sfxKill() { tone(320, 0.16, 'triangle', 0.04, 260); }
-  function sfxPickup() { tone(760, 0.1, 'sine', 0.035, 180); }
-  function sfxDash() { tone(420, 0.12, 'triangle', 0.03, 300); }
-  function sfxWin() { tone(520, 0.4, 'triangle', 0.055, 420); }
-  function sfxLose() { tone(180, 0.35, 'sawtooth', 0.04, -80); }
-
-  // ============================================================
-  // 画布尺寸
-  // ============================================================
-  function resize() {
-    const rect = stage.getBoundingClientRect();
-    state.W = Math.max(320, rect.width);
-    state.H = Math.max(420, rect.height);
-    state.DPR = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(state.W * state.DPR);
-    canvas.height = Math.floor(state.H * state.DPR);
-    ctx.setTransform(state.DPR, 0, 0, state.DPR, 0, 0);
-  }
-  window.addEventListener('resize', resize);
-
-  // ============================================================
-  // 碰撞与物理（房主权威模拟 + 本地仅预测显示）
-  // ============================================================
-  function pointInWall(x, y, pad = 0) {
-    if (x < -pad || y < -pad || x > AW + pad || y > AH + pad) return true;
-    for (const w of WALLS) {
-      if (x >= w.x - pad && x <= w.x + w.w + pad && y >= w.y - pad && y <= w.y + w.h + pad) return true;
-    }
-    return false;
-  }
-  function collideCircle(x, y, r) {
-    x = clamp(x, r, AW - r);
-    y = clamp(y, r, AH - r);
-    for (let pass = 0; pass < 2; pass++) {
-      for (const w of WALLS) {
-        const cx = clamp(x, w.x, w.x + w.w);
-        const cy = clamp(y, w.y, w.y + w.h);
-        let dx = x - cx, dy = y - cy;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < r * r) {
-          if (d2 > 0.0001) {
-            const d = Math.sqrt(d2);
-            x = cx + (dx / d) * r;
-            y = cy + (dy / d) * r;
-          } else {
-            // center is inside the rect: push to nearest edge
-            const left = x - w.x, right = w.x + w.w - x;
-            const top = y - w.y, bottom = w.y + w.h - y;
-            const m = Math.min(left, right, top, bottom);
-            if (m === left) x = w.x - r;
-            else if (m === right) x = w.x + w.w + r;
-            else if (m === top) y = w.y - r;
-            else y = w.y + w.h + r;
-          }
-        }
-      }
-      x = clamp(x, r, AW - r);
-      y = clamp(y, r, AH - r);
-    }
-    return { x, y };
-  }
-  function moveWithCollision(p, dx, dy) {
-    let pos = collideCircle(p.x + dx, p.y, PR);
-    p.x = pos.x;
-    pos = collideCircle(p.x, p.y + dy, PR);
-    p.y = pos.y;
-  }
-  function nearestSpawnIndex(id) {
-    // 尽量远离其他存活玩家，并避免与出生点重叠
-    let best = 0, bestScore = -1;
-    for (let i = 0; i < SPAWNS.length; i++) {
-      const sx = SPAWNS[i][0], sy = SPAWNS[i][1];
-      let minD = 99999;
-      for (const o of (state.match ? state.match.players : [])) {
-        if (o.alive && o.id !== id) {
-          minD = Math.min(minD, Math.hypot(o.x - sx, o.y - sy));
-        }
-      }
-      const jitter = Math.random() * 30;
-      const score = minD + jitter;
-      if (score > bestScore) { bestScore = score; best = i; }
-    }
-    return best;
-  }
-
-  // ============================================================
-  // 房间元数据
-  // ============================================================
-  function roomPayload() {
-    return {
-      code: state.room.code,
-      slots: state.room.slots.map(s => s ? { id: s.id, name: s.name, host: !!s.host } : null),
-      botFill: state.room.botFill,
-      solo: !!state.room.solo,
-      hostName: state.room.slots[0] ? state.room.slots[0].name : '',
-    };
-  }
-  function activeRoster(room = state.room) {
-    const list = [];
-    for (let i = 0; i < 4; i++) {
-      const s = room.slots[i];
-      if (s) {
-        list.push({ id: i, name: s.name, isBot: false, host: !!s.host });
-      } else if (room.botFill) {
-        list.push({ id: i, name: BOT_NAMES[i], isBot: true, host: false });
-      }
-    }
-    return list;
-  }
-  function metaMap() {
-    const map = {};
-    for (const p of activeRoster(state.room)) map[p.id] = p;
-    return map;
-  }
-
-  // ============================================================
-  // 权威对局（房主 / 单机）
-  // ============================================================
-  function makePlayerState(meta, idx) {
-    const sp = SPAWNS[meta.id % SPAWNS.length];
-    return {
-      id: meta.id,
-      name: meta.name,
-      isBot: !!meta.isBot,
-      color: slotColor(meta.id),
-      x: sp[0], y: sp[1],
-      aimX: 1, aimY: 0,
-      hp: 100, maxHp: 100,
-      alive: true,
-      respawn: 0,
-      invuln: 1.6,
-      kills: 0, deaths: 0,
-      shootCd: 0,
-      dashCd: 0, dashTime: 0,
-      dashDirX: 1, dashDirY: 0,
-      shield: 0,
-      rapid: 0,
-      scatter: 0,
-      input: { u: false, d: false, l: false, r: false, ax: 1, ay: 0, s: false, dashReq: false },
-      botTimer: rand(0, 0.2),
-      botStrafe: Math.random() < 0.5 ? 1 : -1,
-      botStrafeTimer: rand(0.8, 2.0),
-      emote: null,
-    };
-  }
-
-  function createMatch(roster) {
-    const players = roster.map((m, i) => makePlayerState(m, i));
-    return {
-      time: 0,
-      phase: 'playing',
-      winner: -1,
-      players,
-      bullets: [],
-      nextBulletId: 1,
-      powerups: [],
-      puTimer: 4,
-      events: [],
-    };
-  }
-
-  function resetPlayerForRespawn(p) {
-    const idx = nearestSpawnIndex(p.id);
-    const sp = SPAWNS[idx];
-    p.x = sp[0] + rand(-10, 10);
-    p.y = sp[1] + rand(-10, 10);
-    p.hp = 100;
-    p.alive = true;
-    p.respawn = 0;
-    p.invuln = 1.8;
-    p.shield = 0;
-    p.rapid = 0;
-    p.scatter = 0;
-    p.dashTime = 0;
-    p.dashCd = 0;
-    p.shootCd = 0.2;
-    p.input = { u: false, d: false, l: false, r: false, ax: p.aimX, ay: p.aimY, s: false, dashReq: false };
-  }
-
-  function spawnPowerup() {
-    if (!state.match || state.match.powerups.length >= 5) return;
-    for (let tries = 0; tries < 30; tries++) {
-      const x = rand(80, AW - 80), y = rand(80, AH - 80);
-      if (pointInWall(x, y, 22)) continue;
-      let ok = true;
-      for (const p of state.match.players) if (p.alive && Math.hypot(p.x - x, p.y - y) < 80) ok = false;
-      if (!ok) continue;
-      const kind = PU_KEYS[Math.floor(Math.random() * PU_KEYS.length)];
-      state.match.powerups.push({ id: ++state.match.nextBulletId, x, y, kind });
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('on'); });
       return;
     }
-  }
-
-  function fireBullet(p) {
-    const count = p.scatter > 0 ? 3 : 1;
-    const baseAim = Math.atan2(p.aimY, p.aimX);
-    const offsets = count === 3 ? [-0.17, 0, 0.17] : [0];
-    for (const off of offsets) {
-      const a = baseAim + off + (p.isBot ? rand(-0.07, 0.07) : 0);
-      const mx = p.x + Math.cos(a) * 24;
-      const my = p.y + Math.sin(a) * 24;
-      if (pointInWall(mx, my, 1)) continue;
-      state.match.bullets.push({
-        id: state.match.nextBulletId++,
-        owner: p.id,
-        x: mx, y: my,
-        vx: Math.cos(a) * BULLET_SPEED,
-        vy: Math.sin(a) * BULLET_SPEED,
-        r: 4.5,
-        dmg: p.scatter > 0 ? 12 : BULLET_DMG,
-        life: 1.05,
-      });
-    }
-    if (p.id === state.localId) sfxShoot();
-  }
-
-  function killPlayer(victim, killerId) {
-    victim.alive = false;
-    victim.hp = 0;
-    victim.deaths += 1;
-    victim.respawn = 2.6;
-    victim.dashTime = 0;
-    victim.shield = 0;
-    victim.rapid = 0;
-    victim.scatter = 0;
-    if (killerId !== victim.id && killerId !== undefined && killerId !== null) {
-      const killer = state.match.players.find(p => p.id === killerId);
-      if (killer) {
-        killer.kills += 1;
-        state.match.events.push({ t: 'kill', by: killerId, vic: victim.id, x: victim.x, y: victim.y });
-        if (killerId === state.localId) sfxKill();
-        if (killer.kills >= KILLS_TO_WIN) {
-          endMatch(killerId);
-        }
-      }
-    }
-  }
-
-  function endMatch(winnerId) {
-    if (!state.match || state.match.phase === 'ended') return;
-    state.match.winner = winnerId;
-    state.match.phase = 'ended';
-    if (winnerId === state.localId) sfxWin(); else sfxLose();
-  }
-
-  function handleHit(victim, dmg, attackerId) {
-    if (!victim.alive || victim.invuln > 0) return;
-    if (victim.shield > 0) {
-      const absorbed = Math.min(victim.shield, dmg);
-      victim.shield -= absorbed;
-      dmg -= absorbed;
-      if (victim.shield <= 0) {
-        victim.shield = 0;
-        state.match.events.push({ t: 'shieldBreak', id: victim.id, x: victim.x, y: victim.y });
-      }
-    }
-    if (dmg <= 0) return;
-    victim.hp -= dmg;
-    state.match.events.push({ t: 'hit', id: victim.id, x: victim.x, y: victim.y, by: attackerId });
-    if (victim.id === state.localId) sfxHit();
-    if (victim.hp <= 0) {
-      victim.hp = 0;
-      killPlayer(victim, attackerId);
-    }
-  }
-
-  function applyPowerup(p, kind) {
-    if (kind === 'heal') {
-      p.hp = Math.min(p.maxHp, p.hp + 35);
-    } else if (kind === 'rapid') {
-      p.rapid = Math.max(p.rapid, 0) + 8;
-    } else if (kind === 'shield') {
-      p.shield = Math.min(80, p.shield + 50);
-    } else if (kind === 'scatter') {
-      p.scatter = Math.max(p.scatter, 0) + 8;
-    }
-    state.match.events.push({ t: 'pickup', id: p.id, kind, x: p.x, y: p.y });
-  }
-
-  function botThink(p, dt) {
-    const enemies = state.match.players.filter(o => o.id !== p.id && o.alive);
-    if (!enemies.length) {
-      return { u: false, d: false, l: false, r: false, ax: 1, ay: 0, s: false, dashReq: false };
-    }
-    let target = null, bestD = 1e9;
-    for (const e of enemies) {
-      const d = Math.hypot(e.x - p.x, e.y - p.y);
-      if (d < bestD) { bestD = d; target = e; }
-    }
-    p.botStrafeTimer -= dt;
-    if (p.botStrafeTimer <= 0) {
-      p.botStrafeTimer = rand(0.8, 2.2);
-      p.botStrafe = Math.random() < 0.5 ? 1 : -1;
-    }
-    const dx = target.x - p.x, dy = target.y - p.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const nx = dx / dist, ny = dy / dist;
-    // 目标距离 250 左右，太近后退、太远靠近，同时横向绕行
-    let mx = 0, my = 0;
-    if (dist > 300) { mx += nx; my += ny; }
-    else if (dist < 200) { mx -= nx * 1.2; my -= ny * 1.2; }
-    else { mx += nx * 0.22; my += ny * 0.22; }
-    mx += -ny * p.botStrafe * 0.9;
-    my += nx * p.botStrafe * 0.9;
-    // 稍微微调避免贴墙
-    for (let i = 0; i < 4; i++) {
-      const probe = collideCircle(p.x + mx * 34, p.y + my * 34, PR);
-      if (Math.hypot(probe.x - (p.x + mx * 34), probe.y - (p.y + my * 34)) < 2) break;
-      mx += -ny * p.botStrafe * 0.7;
-      my += nx * p.botStrafe * 0.7;
-    }
-    const aimNoise = Math.sin(state.match.time * 2.3 + p.id * 4.1) * 0.08;
-    const aim = Math.atan2(dy, dx) + aimNoise + (p.isBot ? rand(-0.04, 0.04) : 0);
-    p.aimX = Math.cos(aim);
-    p.aimY = Math.sin(aim);
-    // 追击补给（血量低或附近有道具）
-    let wantPu = null;
-    for (const u of state.match.powerups) {
-      const du = Math.hypot(u.x - p.x, u.y - p.y);
-      if (du < 300 && (p.hp < 60 || p.shield <= 0 || Math.random() < 0.35)) { wantPu = u; break; }
-    }
-    if (wantPu) {
-      const ux = wantPu.x - p.x, uy = wantPu.y - p.y;
-      const ul = Math.hypot(ux, uy) || 1;
-      mx = ux / ul; my = uy / ul;
-    }
-    const dashReq = p.dashCd <= 0 && ((dist < 110 && Math.random() < 0.03) || (p.hp < 35 && Math.random() < 0.05));
-    return {
-      u: my < -0.35, d: my > 0.35, l: mx < -0.35, r: mx > 0.35,
-      ax: p.aimX, ay: p.aimY,
-      s: dist < 700,
-      dashReq,
-    };
-  }
-
-  function updateMatch(dt) {
-    const m = state.match;
-    if (!m || m.phase !== 'playing') return;
-    m.time += dt;
-
-    // 更新房主自己的输入（客户端输入通过消息写入 p.input）
-    const hostP = m.players.find(p => p.id === state.localId);
-    if (hostP) {
-      const inp = buildLocalInput();
-      hostP.input = inp;
-    }
-
-    // 玩家更新
-    for (const p of m.players) {
-      p.invuln = Math.max(0, p.invuln - dt);
-      p.dashCd = Math.max(0, p.dashCd - dt);
-      p.rapid = Math.max(0, p.rapid - dt);
-      p.scatter = Math.max(0, p.scatter - dt);
-      p.shootCd = Math.max(0, p.shootCd - dt);
-      if (p.emote) {
-        p.emote.life -= dt;
-        if (p.emote.life <= 0) p.emote = null;
-      }
-      if (!p.alive) {
-        p.respawn -= dt;
-        if (p.respawn <= 0) resetPlayerForRespawn(p);
-        continue;
-      }
-
-      let input;
-      if (p.isBot) {
-        input = botThink(p, dt);
-      } else {
-        input = p.input || { u: false, d: false, l: false, r: false, ax: p.aimX, ay: p.aimY, s: false, dashReq: false };
-      }
-
-      // 瞄准
-      const al = Math.hypot(input.ax || 0, input.ay || 0);
-      if (al > 0.05) {
-        p.aimX = (input.ax || 0) / al;
-        p.aimY = (input.ay || 0) / al;
-      }
-
-      // 冲刺
-      if (input.dashReq) {
-        input.dashReq = false;
-        if (p.dashCd <= 0) {
-          let dx = (input.r ? 1 : 0) - (input.l ? 1 : 0);
-          let dy = (input.d ? 1 : 0) - (input.u ? 1 : 0);
-          if (dx === 0 && dy === 0) { dx = p.aimX; dy = p.aimY; }
-          const dl = Math.hypot(dx, dy) || 1;
-          p.dashDirX = dx / dl;
-          p.dashDirY = dy / dl;
-          p.dashTime = DASH_TIME;
-          p.dashCd = DASH_CD;
-          p.invuln = Math.max(p.invuln, 0.32);
-          if (p.id === state.localId) sfxDash();
-        }
-      }
-
-      // 移动
-      if (p.dashTime > 0) {
-        p.dashTime -= dt;
-        moveWithCollision(p, p.dashDirX * DASH_SPEED * dt, p.dashDirY * DASH_SPEED * dt);
-      } else {
-        let dx = (input.r ? 1 : 0) - (input.l ? 1 : 0);
-        let dy = (input.d ? 1 : 0) - (input.u ? 1 : 0);
-        const l = Math.hypot(dx, dy);
-        if (l > 0) {
-          dx /= l; dy /= l;
-          const sp = p.isBot ? BASE_SPEED * 0.92 : BASE_SPEED;
-          moveWithCollision(p, dx * sp * dt, dy * sp * dt);
-        }
-      }
-
-      // 射击
-      if (input.s && p.shootCd <= 0) {
-        fireBullet(p);
-        p.shootCd = p.rapid > 0 ? 0.16 : 0.33;
-      }
-
-      // 拾取
-      for (const u of m.powerups) {
-        if (u.taken) continue;
-        if (Math.hypot(u.x - p.x, u.y - p.y) < PR + 14) {
-          u.taken = true;
-          applyPowerup(p, u.kind);
-        }
-      }
-    }
-    m.powerups = m.powerups.filter(u => !u.taken);
-
-    // 道具刷新
-    m.puTimer -= dt;
-    if (m.puTimer <= 0) {
-      m.puTimer = rand(5.2, 8.2);
-      spawnPowerup();
-    }
-
-    // 子弹
-    for (const b of m.bullets) {
-      if (b.dead) continue;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.life -= dt;
-      if (b.life <= 0 || pointInWall(b.x, b.y, 0)) {
-        b.dead = true;
-        continue;
-      }
-      for (const p of m.players) {
-        if (!p.alive || p.id === b.owner) continue;
-        if (Math.hypot(p.x - b.x, p.y - b.y) < PR + b.r) {
-          b.dead = true;
-          handleHit(p, b.dmg, b.owner);
-          break;
-        }
-      }
-    }
-    m.bullets = m.bullets.filter(b => !b.dead);
-
-    // 超时结束
-    if (m.phase === 'playing' && m.time >= MATCH_SECONDS) {
-      const sorted = [...m.players].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
-      endMatch(sorted.length ? sorted[0].id : -1);
-    }
-  }
-
-  // ============================================================
-  // 快照与视图
-  // ============================================================
-  function buildSnapshot() {
-    const m = state.match;
-    if (!m) return null;
-    return {
-      t: 's',
-      tick: ++state.tick,
-      time: round1(m.time),
-      phase: m.phase,
-      winner: m.winner,
-      p: m.players.map(p => [
-        p.id, round1(p.x), round1(p.y), round2(p.aimX), round2(p.aimY),
-        Math.ceil(p.hp), p.alive ? 1 : 0, p.kills, p.deaths,
-        Math.max(0, round1(p.respawn)),
-        round1(p.invuln), round1(p.dashCd),
-        p.shield > 0 ? 1 : 0, round1(p.rapid), round1(p.scatter),
-        p.isBot ? 1 : 0,
-        Math.round((p.shield || 0)),
-      ]),
-      b: m.bullets.map(b => [b.owner, round1(b.x), round1(b.y), round1(b.vx), round1(b.vy), b.r, round1(b.life)]),
-      u: m.powerups.map(u => [u.x, u.y, u.kind]),
-    };
-  }
-
-  function applySnapshot(s, immediate = false) {
-    if (!s) return;
-    const prevPhase = state.view.phase;
-    state.view.time = s.time;
-    state.view.phase = s.phase;
-    state.view.winner = s.winner;
-    const meta = metaMap();
-
-    // 处理被移除/新增的玩家
-    const seen = new Set();
-    for (const row of s.p) {
-      const [id, x, y, ax, ay, hp, alive, kills, deaths, respawn, invuln, dashCd, hasShield, rapid, scatter, isBot, shield] = row;
-      seen.add(id);
-      let vp = state.view.players[id];
-      if (!vp) {
-        const mp = meta[id] || { name: '玩家' + (id + 1), isBot: !!isBot };
-        vp = {
-          id, name: mp.name, isBot: !!mp.isBot,
-          color: slotColor(id),
-          x, y, tx: x, ty: y,
-          aimX: ax, aimY: ay, hp, kills: 0, deaths: 0, alive: true,
-          respawn: 0, invuln: 0, dashCd: 0, shield: 0, rapid: 0, scatter: 0,
-          prevHp: hp, emote: null, prevAlive: true,
-        };
-        state.view.players[id] = vp;
-      }
-      const moved = Math.hypot(vp.x - x, vp.y - y);
-      if (immediate || moved > 180 || vp.alive !== !!alive) {
-        vp.x = x; vp.y = y;
-      }
-      vp.tx = x; vp.ty = y;
-      vp.aimX = ax; vp.aimY = ay;
-      vp.kills = kills; vp.deaths = deaths;
-      vp.respawn = respawn;
-      vp.invuln = invuln;
-      vp.dashCd = dashCd;
-      vp.shield = shield;
-      vp.rapid = rapid;
-      vp.scatter = scatter;
-      vp.isBot = !!isBot;
-      if (vp.name === undefined) vp.name = (meta[id] && meta[id].name) || ('玩家' + (id + 1));
-      // 本地特效：受击 / 死亡
-      if (vp.alive && alive && hp < vp.prevHp) {
-        burstAt(x, y, vp.color, 5, 0.55);
-      }
-      if (vp.prevAlive && !alive) {
-        burstAt(x, y, vp.color, 22, 1.2);
-      }
-      vp.hp = hp;
-      vp.alive = !!alive;
-      vp.prevHp = hp;
-      vp.prevAlive = vp.alive;
-    }
-    for (const id of Object.keys(state.view.players)) {
-      if (!seen.has(Number(id))) delete state.view.players[id];
-    }
-
-    state.view.bullets = s.b.map(b => ({
-      owner: b[0], x: b[1], y: b[2], vx: b[3], vy: b[4], r: b[5], life: b[6],
-    }));
-    state.view.powerups = s.u.map(u => ({ x: u[0], y: u[1], kind: u[2] }));
-
-    // 处理房主事件（在快照前由 sendBroadcast 单独处理 fx；此处作为兜底）
-    if (prevPhase !== 'ended' && s.phase === 'ended' && state.mode === 'playing') {
-      showEndScreen(s.winner);
-    }
-  }
-
-  function syncViewFromMatch() {
-    // 房主每帧直接用最新快照刷新视图，避免输入延迟
-    const snap = buildSnapshot();
-    applySnapshot(snap, true);
-    return snap;
-  }
-
-  // ============================================================
-  // 粒子 / 特效（本地表现）
-  // ============================================================
-  function burstAt(x, y, color, n = 8, power = 1) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = rand(30, 220) * power;
-      state.particles.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: rand(0.25, 0.6), maxLife: 0.6, size: rand(1.4, 4), color,
-      });
-    }
-  }
-  function ringAt(x, y, color, n = 12) {
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const sp = rand(120, 220);
-      state.particles.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: rand(0.25, 0.45), maxLife: 0.45, size: rand(1.6, 3), color,
-      });
-    }
-  }
-  function updateParticles(dt) {
-    for (const p of state.particles) {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= Math.pow(0.06, dt);
-      p.vy *= Math.pow(0.06, dt);
-      p.life -= dt;
-    }
-    state.particles = state.particles.filter(p => p.life > 0);
-  }
-
-  // ============================================================
-  // 输入
-  // ============================================================
-  function screenToWorld(sx, sy) {
-    const c = state.camera;
-    return { x: (sx - state.W / 2) / c.scale + c.x, y: (sy - state.H / 2) / c.scale + c.y };
-  }
-  function localPlayerView() {
-    return state.view.players[state.localId] || null;
-  }
-  function nearestEnemyFromView(p) {
-    let best = null, bestD = 680;
-    for (const o of Object.values(state.view.players)) {
-      if (o.id === state.localId || !o.alive) continue;
-      const d = Math.hypot(o.x - p.x, o.y - p.y);
-      if (d < bestD) { bestD = d; best = o; }
-    }
-    return best;
-  }
-  function buildLocalInput() {
-    const p = localPlayerView();
-    let u = false, d = false, l = false, r = false, ax = 1, ay = 0, s = false, dashReq = false;
-    if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) u = true;
-    if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) d = true;
-    if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) l = true;
-    if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) r = true;
-    if (state.isTouch) {
-      const mv = state.touch.move, am = state.touch.aim;
-      if (mv.active) {
-        u = mv.dy < -0.32; d = mv.dy > 0.32; l = mv.dx < -0.32; r = mv.dx > 0.32;
-      }
-      if (am.active) {
-        ax = am.dx; ay = am.dy; s = Math.hypot(am.dx, am.dy) > 0.15;
-      } else if (state.autoAim && p) {
-        const t = nearestEnemyFromView(p);
-        if (t) {
-          const dx = t.x - p.x, dy = t.y - p.y;
-          const len = Math.hypot(dx, dy) || 1;
-          ax = dx / len; ay = dy / len; s = true;
-        }
-      }
-    } else if (p) {
-      const w = screenToWorld(state.mouse.x, state.mouse.y);
-      const dx = w.x - p.x, dy = w.y - p.y;
-      const len = Math.hypot(dx, dy) || 1;
-      ax = dx / len; ay = dy / len;
-      s = state.mouse.down;
-    }
-    if (state.dashQueued) { dashReq = true; state.dashQueued = false; }
-    return { u, d, l, r, ax, ay, s, dashReq };
-  }
-
-  function keyBlock(e) {
-    return ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code);
-  }
-  window.addEventListener('keydown', (e) => {
-    if (state.mode !== 'playing') return;
-    if (keyBlock(e)) e.preventDefault();
-    if (e.repeat) return;
-    state.keys.add(e.code);
-    if (e.code === 'Space') {
-      state.dashQueued = true;
-      if (state.isTouch) state.isTouch = false;
-    }
-  });
-  window.addEventListener('keyup', (e) => { state.keys.delete(e.code); });
-  window.addEventListener('blur', () => {
-    state.keys.clear(); state.mouse.down = false;
-    endTouchJoy('move'); endTouchJoy('aim');
-  });
-
-  canvas.addEventListener('mousemove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    state.mouse.x = e.clientX - r.left;
-    state.mouse.y = e.clientY - r.top;
-    state.mouse.inside = true;
-    if (e.pointerType === 'mouse' || !state.isTouch) state.isTouch = false;
-  });
-  canvas.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    if (state.mode === 'playing') {
-      state.mouse.down = true;
-      if (!state.isTouch) e.preventDefault();
-    }
-  });
-  window.addEventListener('mouseup', () => { state.mouse.down = false; });
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  // 触屏双摇杆
-  function touchStart(e) {
-    if (state.mode !== 'playing') return;
-    if (e.target.closest && e.target.closest('button, .emote-bar')) return;
-    state.isTouch = true;
-    document.body.classList.add('touch');
-    if (state.localId === 0) state.isTouch = true;
-    const rect = stage.getBoundingClientRect();
-    const x = e.clientX - rect.left, y = e.clientY - rect.top;
-    const side = x < state.W * 0.5 ? 'move' : 'aim';
-    const t = state.touch[side];
-    if (t.active) return;
-    t.active = true; t.id = e.pointerId;
-    t.ox = x; t.oy = y; t.dx = 0; t.dy = 0;
-    const el = side === 'move' ? joyL : joyR;
-    el.style.left = x + 'px'; el.style.top = y + 'px';
-    el.classList.add('show');
-    el.querySelector('i').style.transform = 'translate(0px,0px)';
-    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-    e.preventDefault();
-  }
-  function touchMove(e) {
-    const side = state.touch.move.id === e.pointerId ? 'move' : (state.touch.aim.id === e.pointerId ? 'aim' : null);
-    if (!side) return;
-    const t = state.touch[side];
-    const rect = stage.getBoundingClientRect();
-    const x = e.clientX - rect.left, y = e.clientY - rect.top;
-    let dx = x - t.ox, dy = y - t.oy;
-    const max = 42;
-    const d = Math.hypot(dx, dy);
-    if (d > max) { dx = (dx / d) * max; dy = (dy / d) * max; }
-    t.dx = dx / max; t.dy = dy / max;
-    const el = side === 'move' ? joyL : joyR;
-    el.querySelector('i').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-  }
-  function endTouchJoy(side, pointerId) {
-    const t = state.touch[side];
-    if (!t.active) return;
-    if (pointerId !== undefined && t.id !== pointerId) return;
-    t.active = false; t.id = null; t.dx = 0; t.dy = 0;
-    const el = side === 'move' ? joyL : joyR;
-    el.classList.remove('show');
-    el.querySelector('i').style.transform = 'translate(0px,0px)';
-  }
-  stage.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'touch') return;
-    touchStart(e);
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'touch') return;
-    touchMove(e);
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'touch') return;
-    endTouchJoy('move', e.pointerId);
-    endTouchJoy('aim', e.pointerId);
-  });
-  window.addEventListener('pointercancel', (e) => {
-    if (e.pointerType !== 'touch') return;
-    endTouchJoy('move', e.pointerId);
-    endTouchJoy('aim', e.pointerId);
-  });
-
-  dashBtn.addEventListener('pointerdown', (e) => {
-    e.stopPropagation(); e.preventDefault();
-    state.dashQueued = true;
-  });
-  soundBtn.addEventListener('click', () => {
-    state.muted = !state.muted;
-    soundBtn.textContent = state.muted ? '🔇' : '🔊';
-    if (!state.muted) tone(620, 0.08, 'sine', 0.035, 80);
-  });
-  quitBtn.addEventListener('click', () => {
-    if (state.role === 'host') toast('已解散房间');
-    else if (state.role === 'client') toast('已离开房间');
-    leaveToMenu();
-  });
-  emoteBar.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-msg]');
-    if (!btn) return;
-    sendEmote(btn.dataset.msg);
-  });
-
-  function sendEmote(text) {
-    if (state.mode !== 'playing') return;
-    if (state.role === 'host' || state.role === 'solo') {
-      hostReceiveEmote(state.localId, text);
-    } else if (state.conn && state.conn.open) {
-      try { state.conn.send({ t: 'emote', text }); } catch (_) {}
-    }
-  }
-  function hostReceiveEmote(id, text) {
-    text = String(text || '').slice(0, 8);
-    if (!state.match) return;
-    const p = state.match.players.find(x => x.id === id);
-    if (p) p.emote = { text, life: 2.0 };
-    if (state.role === 'host' || state.role === 'solo') {
-      // 房主自己显示并广播给客人
-      const vp = state.view.players[id];
-      if (vp) vp.emote = { text, life: 2.0 };
-      broadcast({ t: 'fx', e: 'emote', id, text });
-    }
-  }
-
-  // ============================================================
-  // 网络：PeerJS（房主权威 + 客户端输入）
-  // ============================================================
-  function closeConnections() {
-    for (const item of state.connections.values()) {
-      try { item.conn.close(); } catch (_) {}
-    }
-    state.connections.clear();
-    if (state.conn) { try { state.conn.close(); } catch (_) {} state.conn = null; }
-    if (state.peer) { try { state.peer.destroy(); } catch (_) {} state.peer = null; }
-  }
-  function broadcast(msg) {
-    for (const item of state.connections.values()) {
-      if (item.conn && item.conn.open) {
-        try { item.conn.send(msg); } catch (_) {}
-      }
-    }
-  }
-  function broadcastLobby() {
-    sendLobbyToClients();
-  }
-  function sendLobbyToClients() {
-    broadcast({ t: 'lobby', room: roomPayload() });
-  }
-  function sendFxEvent(ev) {
-    broadcast({ t: 'fx', e: ev.t, ...ev });
-  }
-
-  function rejectConn(conn, reason) {
-    const go = () => {
-      if (!conn.open) return;
-      try { conn.send({ t: 'reject', reason }); } catch (_) {}
-      setTimeout(() => { try { conn.close(); } catch (_) {} }, 350);
-    };
-    if (conn.open) go(); else conn.on('open', go);
-  }
-
-  function handleHostConn(conn) {
-    if (state.role !== 'host' || state.mode !== 'lobby') {
-      rejectConn(conn, '对局已开始或房间不可加入');
-      return;
-    }
-    // 找一个空位
-    let slot = -1;
-    for (let i = 1; i < 4; i++) if (!state.room.slots[i]) { slot = i; break; }
-    if (slot < 0) {
-      rejectConn(conn, '房间已满');
-      return;
-    }
-    const name = sanitizeName(conn.metadata && conn.metadata.name);
-    state.room.slots[slot] = { id: slot, name, host: false };
-    state.connections.set(conn.peer, { conn, slot });
-    const sendWelcome = () => {
-      if (!conn.open) return;
-      try {
-        conn.send({ t: 'welcome', id: slot, room: roomPayload() });
-        broadcastLobby();
-        if (state.mode === 'lobby') renderLobby();
-        toast(name + ' 加入了房间');
-      } catch (_) {}
-    };
-    if (conn.open) sendWelcome(); else conn.on('open', sendWelcome);
-    conn.on('data', (data) => hostOnData(conn, slot, data));
-    conn.on('close', () => hostOnPeerLeave(conn.peer, slot, name));
-    conn.on('error', () => hostOnPeerLeave(conn.peer, slot, name));
-  }
-
-  function hostOnPeerLeave(peerId, slot, name) {
-    if (!state.connections.has(peerId)) return;
-    state.connections.delete(peerId);
-    if (state.mode === 'lobby') {
-      if (state.room.slots[slot] && !state.room.slots[slot].host) state.room.slots[slot] = null;
-      sendLobbyToClients();
-      renderLobby();
-      toast(name + ' 离开了房间');
-    } else if (state.match) {
-      state.room.slots[slot] = null;
-      sendLobbyToClients();
-      const p = state.match.players.find(x => x.id === slot);
-      if (p) {
-        p.isBot = true;
-        p.name = BOT_NAMES[slot];
-        p.input = { u: false, d: false, l: false, r: false, ax: p.aimX, ay: p.aimY, s: false, dashReq: false };
-      }
-      const vp = state.view.players[slot];
-      if (vp) { vp.isBot = true; vp.name = BOT_NAMES[slot]; }
-      toast(name + ' 已断开，由 AI 接管');
-    }
-  }
-
-  function hostOnData(conn, slot, data) {
-    if (!data || typeof data !== 'object') return;
-    if (data.t === 'in') {
-      const p = state.match && state.match.players.find(x => x.id === slot);
-      if (p) {
-        p.input = {
-          u: !!data.u, d: !!data.d, l: !!data.l, r: !!data.r,
-          ax: Number(data.ax) || 0, ay: Number(data.ay) || 0,
-          s: !!data.s, dashReq: !!data.d,
-        };
-      }
-    } else if (data.t === 'emote') {
-      hostReceiveEmote(slot, data.text);
-    }
-  }
-
-  let peerLoadPromise = null;
-  function ensurePeerLoaded() {
-    if (window.Peer) return Promise.resolve();
-    if (peerLoadPromise) return peerLoadPromise;
-    const urls = [
-      'https://fastly.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
-      'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
-    ];
-    peerLoadPromise = new Promise((resolve, reject) => {
-      let idx = 0;
-      const tryNext = () => {
-        if (idx >= urls.length) { peerLoadPromise = null; reject(new Error('peer load failed')); return; }
-        const s = document.createElement('script');
-        s.src = urls[idx++];
-        s.async = true;
-        s.onload = () => {
-          if (window.Peer) resolve();
-          else { s.remove(); tryNext(); }
-        };
-        s.onerror = () => { s.remove(); tryNext(); };
-        document.head.appendChild(s);
-      };
-      tryNext();
-    });
-    return peerLoadPromise;
-  }
-
-  function hostCreate() {
-    if (state.connecting) return;
-    const name = sanitizeName(nameInput.value);
-    nameInput.value = name;
-    state.connecting = true;
-    createBtn.disabled = true;
-    menuStatus.className = 'status-line';
-    menuStatus.textContent = '正在加载联机组件…';
-    ensurePeerLoaded().then(() => {
-      menuStatus.textContent = '正在创建房间并连接信令服务器…';
-      hostCreateWithPeer(name);
-    }).catch(() => {
-      state.connecting = false; createBtn.disabled = false;
-      menuStatus.className = 'status-line err';
-      menuStatus.textContent = '联机组件加载失败，请检查网络后重试，或先玩单机 AI。';
-    });
-  }
-
-  function hostCreateWithPeer(name) {
-    let attempts = 0;
-    const tryCreate = () => {
-      if (attempts++ > 3) {
-        state.connecting = false; createBtn.disabled = false;
-        menuStatus.className = 'status-line err';
-        menuStatus.textContent = '无法连接联机服务，请检查网络，或先玩单机 AI。';
-        return;
-      }
-      const code = makeCode();
-      const peer = new Peer(PEER_PREFIX + code, { debug: 1, config: ICE_CONFIG });
-      state.peer = peer;
-      let opened = false;
-      const failTimer = setTimeout(() => {
-        if (!opened) {
-          try { peer.destroy(); } catch (_) {}
-          tryCreate();
-        }
-      }, 9000);
-
-      peer.on('open', () => {
-        opened = true;
-        clearTimeout(failTimer);
-        state.role = 'host';
-        state.room = { code, slots: [{ id: 0, name, host: true }, null, null, null], botFill: true, solo: false };
-        state.localId = 0;
-        state.connecting = false;
-        createBtn.disabled = false;
-        menuStatus.textContent = '';
-        try { history.replaceState({}, '', location.pathname + '?room=' + code); } catch (_) {}
-        showLobby();
-      });
-      peer.on('connection', (conn) => handleHostConn(conn));
-      peer.on('error', (err) => {
-        clearTimeout(failTimer);
-        if (!opened) {
-          try { peer.destroy(); } catch (_) {}
-          if (err && err.type === 'unavailable-id') { tryCreate(); return; }
-          state.connecting = false; createBtn.disabled = false;
-          menuStatus.className = 'status-line err';
-          menuStatus.textContent = '创建房间失败：' + ((err && err.message) || '网络异常') + '，可重试或玩单机 AI。';
-          closeConnections();
-        } else if (err && err.type === 'peer-unavailable') {
-          // ignore
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('on');
+          io.unobserve(entry.target);
         }
       });
-      peer.on('disconnected', () => {
-        if (state.peer === peer && state.role === 'host' && state.mode === 'lobby') {
-          try { peer.reconnect(); } catch (_) {}
-        }
-      });
-    };
-    tryCreate();
-  }
-
-  function hostStartMatch() {
-    if (state.role !== 'host') return;
-    const roster = activeRoster(state.room);
-    if (roster.length < 2) {
-      lobbyStatus.className = 'status-line err';
-      lobbyStatus.textContent = '至少需要 2 名参战者：勾选「空位由 AI 补满」或邀请朋友加入。';
-      return;
-    }
-    startHostMatch(roster);
-  }
-
-  function startHostMatch(roster) {
-    state.match = createMatch(roster);
-    state.view = { time: 0, phase: 'playing', winner: -1, players: {}, bullets: [], powerups: [] };
-    state.mode = 'playing';
-    state.tick = 0;
-    state.simAcc = 0;
-    state.netAcc = 0;
-    state.particles = [];
-    state.keys.clear();
-    state.mouse.down = false;
-    endOverlay.classList.add('hidden');
-    lobbyOverlay.classList.add('hidden');
-    menuOverlay.classList.add('hidden');
-    gameHud.classList.remove('hidden');
-    // 初始化视图玩家，立即可见
-    const snap = syncViewFromMatch();
-    broadcast({ t: 'start', room: roomPayload() });
-    broadcast(snap);
-  }
-
-  function clientJoin() {
-    if (state.connecting) return;
-    const code = normalizeCode(roomInput.value);
-    if (code.length !== 4) {
-      menuStatus.className = 'status-line err';
-      menuStatus.textContent = '请输入 4 位房间码';
-      return;
-    }
-    const name = sanitizeName(nameInput.value);
-    nameInput.value = name;
-    state.connecting = true;
-    joinBtn.disabled = true;
-    menuStatus.className = 'status-line';
-    menuStatus.textContent = '正在加载联机组件…';
-    ensurePeerLoaded().then(() => {
-      menuStatus.textContent = '正在连接房间 ' + code + '…';
-      clientJoinWithPeer(code, name);
-    }).catch(() => {
-      state.connecting = false; joinBtn.disabled = false;
-      menuStatus.className = 'status-line err';
-      menuStatus.textContent = '联机组件加载失败，请检查网络后重试，或先玩单机 AI。';
-    });
-  }
-
-  function clientJoinWithPeer(code, name) {
-    closeConnections();
-    const peer = new Peer({ debug: 1, config: ICE_CONFIG });
-    state.peer = peer;
-    let settled = false;
-    const timeout = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        closeConnections();
-        state.connecting = false; joinBtn.disabled = false;
-        menuStatus.className = 'status-line err';
-        menuStatus.textContent = '连接超时，请确认房间码正确且房主仍在线。';
-      }
-    }, 9000);
-
-    peer.on('open', () => {
-      const conn = peer.connect(PEER_PREFIX + code, { reliable: true, metadata: { name } });
-      state.conn = conn;
-      conn.on('open', () => {
-        try { conn.send({ t: 'hello', name }); } catch (_) {}
-      });
-      conn.on('data', (data) => {
-        if (!data || typeof data !== 'object') return;
-        if (data.t === 'reject') {
-          settled = true; clearTimeout(timeout);
-          closeConnections();
-          state.connecting = false; joinBtn.disabled = false;
-          menuStatus.className = 'status-line err';
-          menuStatus.textContent = data.reason || '房间不可加入';
-          return;
-        }
-        if (data.t === 'welcome') {
-          settled = true; clearTimeout(timeout);
-          state.role = 'client';
-          state.localId = data.id;
-          state.room = {
-            code: data.room.code,
-            slots: data.room.slots.map(s => s ? { ...s } : null),
-            botFill: !!data.room.botFill,
-            solo: false,
-          };
-          state.connecting = false; joinBtn.disabled = false;
-          menuStatus.textContent = '';
-          try { history.replaceState({}, '', location.pathname + '?room=' + code); } catch (_) {}
-          showLobby();
-          return;
-        }
-        clientOnData(data);
-      });
-      conn.on('close', () => {
-        if (state.role === 'client') {
-          state.role = null;
-          toast('与房主断开连接');
-          leaveToMenu(true);
-        }
-      });
-      conn.on('error', () => {
-        if (!settled) {
-          settled = true; clearTimeout(timeout);
-          closeConnections();
-          state.connecting = false; joinBtn.disabled = false;
-          menuStatus.className = 'status-line err';
-          menuStatus.textContent = '无法连接到该房间，请确认房间码。';
-        }
-      });
-    });
-    peer.on('error', (err) => {
-      if (!settled) {
-        settled = true; clearTimeout(timeout);
-        closeConnections();
-        state.connecting = false; joinBtn.disabled = false;
-        menuStatus.className = 'status-line err';
-        let msg = '连接失败';
-        if (err && err.type === 'peer-unavailable') msg = '房间不存在或房主已离线';
-        else if (err && err.message) msg = '连接失败：' + err.message;
-        menuStatus.textContent = msg;
-      }
-    });
-  }
-
-  function clientOnData(data) {
-    if (data.t === 'lobby') {
-      state.room = {
-        code: data.room.code,
-        slots: data.room.slots.map(s => s ? { ...s } : null),
-        botFill: !!data.room.botFill,
-        solo: false,
-      };
-      if (state.mode === 'lobby' || state.mode === 'ended') {
-        state.mode = 'lobby';
-        showLobby();
-      }
-    } else if (data.t === 'start') {
-      state.room = {
-        code: data.room.code,
-        slots: data.room.slots.map(s => s ? { ...s } : null),
-        botFill: !!data.room.botFill,
-        solo: false,
-      };
-      state.view = { time: 0, phase: 'playing', winner: -1, players: {}, bullets: [], powerups: [] };
-      state.mode = 'playing';
-      state.particles = [];
-      endOverlay.classList.add('hidden');
-      lobbyOverlay.classList.add('hidden');
-      menuOverlay.classList.add('hidden');
-      gameHud.classList.remove('hidden');
-      // 预先建立视图玩家，等待快照填充
-      for (const m of activeRoster(state.room)) {
-        state.view.players[m.id] = {
-          id: m.id, name: m.name, isBot: !!m.isBot, color: slotColor(m.id),
-          x: SPAWNS[m.id % SPAWNS.length][0], y: SPAWNS[m.id % SPAWNS.length][1],
-          tx: SPAWNS[m.id % SPAWNS.length][0], ty: SPAWNS[m.id % SPAWNS.length][1],
-          aimX: 1, aimY: 0, hp: 100, kills: 0, deaths: 0, alive: true,
-          respawn: 0, invuln: 0, dashCd: 0, shield: 0, rapid: 0, scatter: 0,
-          prevHp: 100, prevAlive: true, emote: null,
-        };
-      }
-    } else if (data.t === 's') {
-      applySnapshot(data, state.role === 'client' && state.localId === 0);
-    } else if (data.t === 'fx') {
-      handleFx(data);
-    }
-  }
-
-  function handleFx(ev) {
-    if (!ev) return;
-    if (ev.e === 'kill') {
-      const killer = state.view.players[ev.by];
-      const victim = state.view.players[ev.vic];
-      addKillFeed(playerTitle(killer || { id: ev.by, name: '玩家' + (ev.by + 1) }) + ' 击败 ' + playerTitle(victim || { id: ev.vic, name: '玩家' + (ev.vic + 1) }));
-      burstAt(ev.x, ev.y, victim ? victim.color : '#f472b6', 30, 1.3);
-      ringAt(ev.x, ev.y, '#fde68a', 14);
-      if (ev.by === state.localId) sfxKill();
-    } else if (ev.e === 'hit') {
-      const vp = state.view.players[ev.id];
-      burstAt(ev.x, ev.y, vp ? vp.color : '#ffffff', 4, 0.5);
-    } else if (ev.e === 'pickup') {
-      const vp = state.view.players[ev.id];
-      burstAt(ev.x, ev.y, PU_DEFS[ev.kind] ? PU_DEFS[ev.kind].color : '#fff', 10, 0.7);
-      addKillFeed(playerTitle(vp || { id: ev.id, name: '玩家' + (ev.id + 1) }) + ' 拿到了 ' + (PU_DEFS[ev.kind] ? PU_DEFS[ev.kind].name : '强化'));
-      if (ev.id === state.localId) sfxPickup();
-    } else if (ev.e === 'shieldBreak') {
-      const vp = state.view.players[ev.id];
-      ringAt(ev.x, ev.y, '#93c5fd', 12);
-    } else if (ev.e === 'emote') {
-      const vp = state.view.players[ev.id];
-      if (vp) vp.emote = { text: ev.text, life: 2.0 };
-    }
-  }
-
-  // 客户端输入发送
-  function clientSendInput() {
-    if (state.role !== 'client' || !state.conn || !state.conn.open) return;
-    const inp = buildLocalInput();
-    try {
-      state.conn.send({
-        t: 'in', u: inp.u, d: inp.d, l: inp.l, r: inp.r,
-        ax: round2(inp.ax), ay: round2(inp.ay), s: inp.s, d: inp.dashReq,
-      });
-    } catch (_) {}
-  }
-
-  // ============================================================
-  // 界面流转
-  // ============================================================
-  function leaveToMenu(silent = false) {
-    state.role = null;
-    closeConnections();
-    state.match = null;
-    state.connecting = false;
-    state.mode = 'menu';
-    state.view = { time: 0, phase: 'playing', winner: -1, players: {}, bullets: [], powerups: [] };
-    state.keys.clear();
-    state.mouse.down = false;
-    endTouchJoy('move'); endTouchJoy('aim');
-    state.room = { code: '', slots: [null, null, null, null], botFill: true, solo: false };
-    gameHud.classList.add('hidden');
-    lobbyOverlay.classList.add('hidden');
-    endOverlay.classList.add('hidden');
-    menuOverlay.classList.remove('hidden');
-    createBtn.disabled = false;
-    joinBtn.disabled = false;
-    if (!silent) menuStatus.textContent = '';
-    try { history.replaceState({}, '', location.pathname); } catch (_) {}
-  }
-
-  function showLobby() {
-    state.mode = 'lobby';
-    menuOverlay.classList.add('hidden');
-    endOverlay.classList.add('hidden');
-    lobbyOverlay.classList.remove('hidden');
-    gameHud.classList.add('hidden');
-    lobbyStatus.textContent = '';
-    const isHost = state.role === 'host';
-    const isSolo = state.role === 'solo';
-    lobbyCodeEl.textContent = state.room.code || '----';
-    botFillToggle.checked = !!state.room.botFill;
-    botFillToggle.disabled = !isHost;
-    botToggleRow.style.display = isSolo ? 'none' : 'flex';
-    startMatchBtn.style.display = isHost ? 'inline-block' : 'none';
-    lobbyWait.style.display = isHost ? 'none' : 'block';
-    lobbyWait.textContent = state.role === 'client' ? '等待房主开始对战…' : '';
-    renderLobby();
-  }
-
-  function renderLobby() {
-    const isHost = state.role === 'host';
-    botFillToggle.checked = !!state.room.botFill;
-    lobbyPlayersEl.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const s = state.room.slots[i];
-      let name, tag, tagClass, colorId = i;
-      if (s) {
-        name = s.name;
-        if (s.host) { tag = '房主'; tagClass = ''; }
-        else if (i === state.localId) { tag = '你'; tagClass = ''; }
-        else { tag = '玩家'; tagClass = ''; }
-      } else if (state.room.botFill) {
-        name = BOT_NAMES[i];
-        tag = 'AI'; tagClass = 'ai';
-      } else {
-        name = '等待玩家加入…';
-        tag = '空位'; tagClass = 'empty';
-      }
-      const row = document.createElement('div');
-      row.className = 'slot-row';
-      row.innerHTML =
-        '<span class="slot-color" style="background:' + COLORS[colorId] + ';color:' + COLORS[colorId] + '"></span>' +
-        '<span class="slot-name">' + escapeHtml(name) + (i === state.localId ? '（你）' : '') + '</span>' +
-        '<span class="slot-tag ' + tagClass + '">' + tag + '</span>';
-      lobbyPlayersEl.appendChild(row);
-    }
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
-  function updateScoreboardDom() {
-    const me = state.localId;
-    const list = Object.values(state.view.players).sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
-    scoreboardEl.innerHTML = '';
-    for (const p of list) {
-      const chip = document.createElement('div');
-      chip.className = 'score-chip' + (p.id === me ? ' me' : '') + (!p.alive ? ' dead' : '');
-      chip.innerHTML =
-        '<span class="score-dot" style="--c:' + p.color + ';background:' + p.color + '"></span>' +
-        '<span class="score-name">' + escapeHtml(p.name) + (p.id === me ? '（你）' : '') + '</span>' +
-        '<span class="score-kills">' + p.kills + '</span>';
-      scoreboardEl.appendChild(chip);
-    }
-  }
-
-  function updateGameHud() {
-    if (state.mode !== 'playing' && state.mode !== 'ended') return;
-    const left = Math.max(0, Math.ceil(MATCH_SECONDS - state.view.time));
-    matchTimerEl.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-    modeTagEl.textContent = state.role === 'solo' ? '· 单机 AI' : (state.role === 'host' ? '· 房主' : '· 联机');
-    updateScoreboardDom();
-
-    const p = localPlayerView();
-    if (!p) return;
-    ownHpText.textContent = Math.max(0, Math.ceil(p.hp)) + ' / 100';
-    ownHpBar.style.width = clamp(p.hp / 100, 0, 1) * 100 + '%';
-    const powers = [];
-    if (p.shield > 0) powers.push('<span class="power-tag shield">护盾 ' + Math.ceil(p.shield) + '</span>');
-    if (p.rapid > 0) powers.push('<span class="power-tag">连射 ' + p.rapid.toFixed(1) + 's</span>');
-    if (p.scatter > 0) powers.push('<span class="power-tag">散弹 ' + p.scatter.toFixed(1) + 's</span>');
-    ownPowers.innerHTML = powers.join('');
-    const showRespawn = state.mode === 'playing' && p.alive === false;
-    respawnBox.classList.toggle('show', showRespawn);
-    if (showRespawn) respawnNum.textContent = Math.max(0, p.respawn).toFixed(1);
-    dashBtn.classList.toggle('cooling', p.dashCd > 0);
-    dashBtn.textContent = p.dashCd > 0 ? p.dashCd.toFixed(1) : '冲刺';
-  }
-
-  function addKillFeed(text) {
-    const line = document.createElement('div');
-    line.className = 'kill-line';
-    line.textContent = text;
-    killFeed.appendChild(line);
-    while (killFeed.children.length > 4) killFeed.removeChild(killFeed.firstChild);
-    setTimeout(() => { if (line.parentNode) line.parentNode.removeChild(line); }, 3400);
-  }
-
-  function showEndScreen(winnerId) {
-    if (state.mode === 'ended') return;
-    state.mode = 'ended';
-    gameHud.classList.add('hidden');
-    respawnBox.classList.remove('show');
-    endTouchJoy('move'); endTouchJoy('aim');
-    state.keys.clear();
-    state.mouse.down = false;
-
-    const winner = state.view.players[winnerId];
-    const iWon = winnerId === state.localId;
-    endTitle.className = 'end-title ' + (iWon ? 'win' : 'lose');
-    endTitle.textContent = iWon ? '胜利！' : (winner ? playerTitle(winner) + ' 获胜' : '对局结束');
-    endEyebrow.textContent = 'MATCH OVER';
-    endSub.textContent = iWon ? '你率先拿下了 ' + KILLS_TO_WIN + ' 次击杀，霓虹回廊归你所有。' : '再来一局，换个走位和节奏试试。';
-
-    const board = Object.values(state.view.players).sort((a, b) => b.kills - a.kills || a.deaths - b.deaths || a.id - b.id);
-    endBoard.innerHTML = '';
-    board.forEach((p, idx) => {
-      const row = document.createElement('div');
-      row.className = 'board-row' + (p.id === winnerId ? ' win' : '');
-      row.innerHTML =
-        '<span class="rank">' + (idx + 1) + '</span>' +
-        '<span class="bname"><span class="score-dot" style="--c:' + p.color + ';background:' + p.color + '"></span>' + escapeHtml(p.name) + (p.id === state.localId ? '（你）' : '') + '</span>' +
-        '<span class="bnum">' + p.kills + '<small>击杀</small></span>' +
-        '<span class="bnum">' + p.deaths + '<small>阵亡</small></span>';
-      endBoard.appendChild(row);
-    });
-
-    const isHost = state.role === 'host' || state.role === 'solo';
-    rematchBtn.style.display = isHost ? 'inline-block' : 'none';
-    backLobbyBtn.style.display = state.role === 'host' ? 'inline-block' : 'none';
-    endWait.style.display = isHost ? 'none' : 'block';
-    endWait.textContent = state.role === 'client' ? '等待房主再来一局…' : '';
-    endOverlay.classList.remove('hidden');
-    if (iWon) sfxWin(); else sfxLose();
-  }
-
-  // 按钮绑定
-  createBtn.addEventListener('click', hostCreate);
-  joinBtn.addEventListener('click', clientJoin);
-  roomInput.addEventListener('input', () => { roomInput.value = normalizeCode(roomInput.value); });
-  roomInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') clientJoin(); });
-  nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') hostCreate(); });
-
-  soloBtn.addEventListener('click', () => {
-    const name = sanitizeName(nameInput.value);
-    nameInput.value = name;
-    closeConnections();
-    state.role = 'solo';
-    state.localId = 0;
-    state.room = {
-      code: '单机',
-      slots: [{ id: 0, name, host: true }, null, null, null],
-      botFill: true,
-      solo: true,
-    };
-    state.connections.clear();
-    startHostMatch(activeRoster(state.room));
-  });
-
-  startMatchBtn.addEventListener('click', hostStartMatch);
-  botFillToggle.addEventListener('change', () => {
-    if (state.role !== 'host') return;
-    state.room.botFill = botFillToggle.checked;
-    renderLobby();
-    sendLobbyToClients();
-  });
-  copyCodeBtn.addEventListener('click', async () => {
-    const code = state.room.code || '';
-    if (await copyText(code)) toast('房间码已复制：' + code); else toast('复制失败，请手动记下：' + code);
-  });
-  copyLinkBtn.addEventListener('click', async () => {
-    const link = location.origin + location.pathname + '?room=' + state.room.code;
-    if (await copyText(link)) toast('邀请链接已复制'); else toast('复制失败：' + link, 3200);
-  });
-  async function copyText(text) {
-    try {
-      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
-    } catch (_) {}
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (_) { return false; }
-  }
-  leaveBtn.addEventListener('click', () => {
-    if (state.role === 'host') toast('房主已解散房间');
-    leaveToMenu();
-  });
-
-  rematchBtn.addEventListener('click', () => {
-    if (state.role === 'host' || state.role === 'solo') {
-      startHostMatch(activeRoster(state.room));
-    }
-  });
-  backLobbyBtn.addEventListener('click', () => {
-    if (state.role !== 'host') return;
-    state.match = null;
-    state.mode = 'lobby';
-    endOverlay.classList.add('hidden');
-    gameHud.classList.add('hidden');
-    showLobby();
-    sendLobbyToClients();
-  });
-  endLeaveBtn.addEventListener('click', () => {
-    if (state.role === 'host') toast('房主已解散房间');
-    leaveToMenu();
-  });
-
-  // ============================================================
-  // 渲染
-  // ============================================================
-  function computeCamera() {
-    const W = state.W, H = state.H;
-    let scale;
-    if (W < 620) scale = Math.max(0.58, Math.min(1.0, W / 620));
-    else scale = Math.max(0.72, Math.min(1.22, Math.min(W / 1080, H / 700)));
-    const lp = localPlayerView();
-    const focusX = lp ? lp.x : AW / 2;
-    const focusY = lp ? lp.y : AH / 2;
-    const viewW = W / scale, viewH = H / scale;
-    let cx, cy;
-    if (viewW >= AW) cx = AW / 2;
-    else cx = clamp(focusX, viewW / 2, AW - viewW / 2);
-    if (viewH >= AH) cy = AH / 2;
-    else cy = clamp(focusY, viewH / 2, AH - viewH / 2);
-    state.camera = { x: cx, y: cy, scale };
-  }
-
-  function updateViewSmoothing(dt) {
-    const k = 1 - Math.exp(-dt * 16);
-    for (const p of Object.values(state.view.players)) {
-      if (p.id === state.localId && state.role === 'host') { p.x = p.tx; p.y = p.ty; }
-      else {
-        p.x = lerp(p.x, p.tx, k);
-        p.y = lerp(p.y, p.ty, k);
-      }
-      if (p.emote) {
-        p.emote.life -= dt;
-        if (p.emote.life <= 0) p.emote = null;
-      }
-    }
-  }
-
-  function drawBackground() {
-    const W = state.W, H = state.H;
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#050a14'); g.addColorStop(0.55, '#081326'); g.addColorStop(1, '#060b16');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const o = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, Math.max(W, H) * 0.7);
-    o.addColorStop(0, 'rgba(56, 189, 248, 0.08)'); o.addColorStop(1, 'rgba(56, 189, 248, 0)');
-    ctx.fillStyle = o; ctx.fillRect(0, 0, W, H);
-  }
-
-  function drawArena() {
-    const c = state.camera;
-    // 场地
-    const floor = ctx.createLinearGradient(0, 0, 0, AH);
-    floor.addColorStop(0, '#0b1a2e'); floor.addColorStop(0.5, '#0a1526'); floor.addColorStop(1, '#0b1423');
-    ctx.fillStyle = floor;
-    ctx.beginPath(); ctx.roundRect(0, 0, AW, AH, 18); ctx.fill();
-
-    // 网格
-    ctx.save();
-    ctx.strokeStyle = 'rgba(103, 232, 249, 0.06)'; ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 70; x < AW; x += 70) { ctx.moveTo(x, 0); ctx.lineTo(x, AH); }
-    for (let y = 50; y < AH; y += 70) { ctx.moveTo(0, y); ctx.lineTo(AW, y); }
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.1)'; ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, AW - 2, AH - 2);
-    ctx.restore();
-
-    // 角落与中心装饰
-    ctx.save();
-    ctx.strokeStyle = 'rgba(94, 234, 212, 0.08)'; ctx.lineWidth = 2;
-    for (let i = 0; i < 4; i++) {
-      const cx = SPAWNS[i][0], cy = SPAWNS[i][1];
-      ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-
-    // 墙体
-    for (const w of WALLS) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(96, 165, 250, 0.35)'; ctx.shadowBlur = 18;
-      const grad = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
-      grad.addColorStop(0, '#1b3355'); grad.addColorStop(0.55, '#162844'); grad.addColorStop(1, '#1d2a52');
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 10); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)'; ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(w.x + 8, w.y + 6); ctx.lineTo(w.x + w.w - 8, w.y + 6); ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  function drawPowerups() {
-    for (const u of state.view.powerups) {
-      const def = PU_DEFS[u.kind] || PU_DEFS.heal;
-      const bob = Math.sin(state.view.time * 3 + u.x) * 4;
-      const y = u.y + bob;
-      ctx.save();
-      ctx.translate(u.x, y);
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
-      glow.addColorStop(0, def.color + '88'); glow.addColorStop(1, def.color + '00');
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowColor = def.color; ctx.shadowBlur = 18;
-      ctx.fillStyle = 'rgba(7, 14, 28, 0.86)';
-      ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = def.color; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = def.color; ctx.font = '800 17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(def.icon, 0, 1);
-      ctx.restore();
-      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    }
-  }
-
-  function drawBullets() {
-    for (const b of state.view.bullets) {
-      const color = slotColor(b.owner);
-      ctx.save();
-      ctx.shadowColor = color; ctx.shadowBlur = 14;
-      ctx.fillStyle = color;
-      // 拖尾
-      const tx = b.x - b.vx * 0.022, ty = b.y - b.vy * 0.022;
-      const g = ctx.createLinearGradient(b.x, b.y, tx, ty);
-      g.addColorStop(0, color); g.addColorStop(1, color + '00');
-      ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(tx, ty); ctx.stroke();
-      ctx.fillStyle = '#f8fdff';
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function drawPlayers() {
-    const now = performance.now() * 0.001;
-    for (const p of Object.values(state.view.players)) {
-      if (!p.alive) continue;
-      const x = p.x, y = p.y;
-      const color = p.color;
-      const isMe = p.id === state.localId;
-      const aim = Math.atan2(p.aimY, p.aimX);
-
-      // 冲刺轨迹（用速度感光晕代替）
-      ctx.save();
-      ctx.translate(x, y);
-
-      // 地面光晕
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 44);
-      glow.addColorStop(0, color + '33'); glow.addColorStop(1, color + '00');
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
-
-      // 无敌 / 护盾环
-      if (p.invuln > 0) {
-        ctx.strokeStyle = 'rgba(226, 232, 240, ' + (0.25 + 0.25 * Math.sin(now * 18 + p.id)) + ')';
-        ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.arc(0, 0, PR + 8, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      if (p.shield > 0) {
-        ctx.strokeStyle = 'rgba(147, 197, 253, 0.75)'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(0, 0, PR + 5, 0, Math.PI * 2); ctx.stroke();
-      }
-
-      // 本体
-      ctx.rotate(aim);
-      ctx.shadowColor = color; ctx.shadowBlur = 18;
-      const body = ctx.createLinearGradient(-PR, -PR, PR, PR);
-      body.addColorStop(0, '#f0fdff'); body.addColorStop(0.35, color); body.addColorStop(1, '#1e293b');
-      ctx.fillStyle = body;
-      ctx.beginPath(); ctx.arc(0, 0, PR, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = isMe ? 'rgba(255,255,255,0.95)' : 'rgba(226,232,240,0.55)';
-      ctx.lineWidth = isMe ? 2.4 : 1.4;
-      ctx.stroke();
-      // 炮管
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.roundRect(PR - 3, -4.5, 18, 9, 4); ctx.fill();
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.roundRect(PR + 6, -2.5, 6, 5, 2); ctx.fill();
-      // 内核
-      ctx.fillStyle = 'rgba(6, 12, 24, 0.75)';
-      ctx.beginPath(); ctx.arc(-2, 0, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(-2, 0, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      // 名字与击杀标记
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '700 11px system-ui, sans-serif';
-      ctx.fillStyle = isMe ? '#ffffff' : 'rgba(214, 229, 250, 0.88)';
-      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4;
-      ctx.fillText(p.name, x, y - PR - 16);
-      ctx.fillStyle = '#fde68a';
-      ctx.font = '800 10px system-ui, sans-serif';
-      ctx.fillText('★ ' + p.kills, x, y - PR - 3);
-      ctx.restore();
-
-      // 表情气泡
-      if (p.emote) {
-        const alpha = clamp(p.emote.life / 0.4, 0, 1);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = '800 13px system-ui, sans-serif';
-        const tw = ctx.measureText(p.emote.text).width + 20;
-        ctx.fillStyle = 'rgba(10, 18, 32, 0.9)';
-        ctx.strokeStyle = 'rgba(148, 197, 255, 0.45)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect(x - tw / 2, y - PR - 50, tw, 24, 10); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f4f9ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(p.emote.text, x, y - PR - 38);
-        ctx.restore();
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      }
-    }
-  }
-
-  function drawParticles() {
-    for (const p of state.particles) {
-      const a = clamp(p.life / p.maxLife, 0, 1);
-      ctx.globalAlpha = a;
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * a, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawRespawnGhosts() {
-    // 死亡位置显示小标记，不暴露延迟以外的信息
-    for (const p of Object.values(state.view.players)) {
-      if (p.alive) continue;
-      ctx.save();
-      ctx.translate(p.tx, p.ty);
-      ctx.strokeStyle = p.color + '88'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.arc(0, 0, PR, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = p.color + '55';
-      ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('重新部署 ' + Math.max(0, p.respawn).toFixed(1) + 's', 0, -28);
-      ctx.restore();
-    }
-    ctx.textAlign = 'left';
-  }
-
-  function drawTouchIndicators() {
-    if (!state.isTouch) return;
-    // 摇杆由 DOM 绘制，这里只画自动瞄准提示
-    const am = state.touch.aim;
-    if (!am.active && state.autoAim) {
-      const p = localPlayerView();
-      if (p && p.alive) {
-        const t = nearestEnemyFromView(p);
-        if (t) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)';
-          ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(t.x, t.y); ctx.stroke();
-          ctx.restore();
-        }
-      }
-    }
-  }
-
-  function render() {
-    const W = state.W, H = state.H;
-    drawBackground();
-    if (state.mode !== 'playing' && state.mode !== 'ended') return;
-
-    computeCamera();
-    const c = state.camera;
-    ctx.save();
-    ctx.translate(W / 2 - c.x * c.scale, H / 2 - c.y * c.scale);
-    ctx.scale(c.scale, c.scale);
-    drawArena();
-    drawPowerups();
-    drawRespawnGhosts();
-    drawBullets();
-    drawPlayers();
-    drawParticles();
-    drawTouchIndicators();
-    ctx.restore();
-
-    // 屏幕空间：低血量红晕
-    const lp = localPlayerView();
-    if (lp && lp.alive && lp.hp < 35) {
-      const a = (1 - lp.hp / 35) * 0.3;
-      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.72);
-      g.addColorStop(0, 'rgba(244, 63, 94, 0)');
-      g.addColorStop(1, 'rgba(244, 63, 94, ' + a.toFixed(3) + ')');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
-  }
-
-  // ============================================================
-  // 网络输入 / 快照节流
-  // ============================================================
-  function hostBroadcastTick(dt) {
-    if (!state.match) return;
-    if (state.mode === 'ended') return;
-    // 处理并广播事件
-    if (state.match.events.length) {
-      const evs = state.match.events.splice(0);
-      for (const ev of evs) {
-        const out = { ...ev, t: 'fx', e: ev.t };
-        broadcast(out);
-        handleFx(out);
-      }
-    }
-    state.netAcc += dt;
-    const endedNow = state.match.phase === 'ended' && state.mode === 'playing';
-    if (endedNow || state.netAcc >= 0.032) {
-      state.netAcc = 0;
-      const snap = syncViewFromMatch();
-      broadcast(snap);
-    } else {
-      // 视图仍需每帧刷新，保证房主操作跟手
-      syncViewFromMatch();
-    }
-    if (state.match.phase === 'ended' && state.mode === 'playing') {
-      showEndScreen(state.match.winner);
-    }
-  }
-
-  function clientFrameUpdate(dt) {
-    state.inputAcc += dt;
-    if (state.inputAcc >= 0.032) {
-      state.inputAcc = 0;
-      clientSendInput();
-    }
-    // 表情超时处理
-    for (const p of Object.values(state.view.players)) {
-      if (p.emote) {
-        p.emote.life -= dt;
-        if (p.emote.life <= 0) p.emote = null;
-      }
-    }
-  }
-
-  // ============================================================
-  // 主循环
-  // ============================================================
-  function frame(now) {
-    const rawDt = (now - state.lastTime) / 1000;
-    state.lastTime = now;
-    const dt = clamp(rawDt, 0.001, 0.05);
-
-    if (state.mode === 'playing' || state.mode === 'ended') {
-      if (state.role === 'host' || state.role === 'solo') {
-        // 固定步长权威模拟：低帧率下仍保持真实时间流速
-        if (state.match && state.match.phase === 'playing') {
-          state.simAcc += clamp(rawDt, 0, 0.2);
-          let steps = 0;
-          while (state.simAcc >= 1 / 60 && steps < 8 && state.match.phase === 'playing') {
-            updateMatch(1 / 60);
-            state.simAcc -= 1 / 60;
-            steps++;
-          }
-          if (state.simAcc > 0.25) state.simAcc = 0;
-        }
-        hostBroadcastTick(clamp(rawDt, 0, 0.2));
-        if (state.match && state.match.phase === 'ended' && state.mode === 'playing') {
-          // 兜底：确保结算快照送达并显示结算
-          const snap = syncViewFromMatch();
-          broadcast(snap);
-          showEndScreen(state.match.winner);
-        }
-        updateParticles(dt);
-      } else if (state.role === 'client') {
-        if (state.mode === 'playing') clientFrameUpdate(dt);
-        updateViewSmoothing(dt);
-        updateParticles(dt);
-      } else {
-        updateParticles(dt);
-      }
-    } else {
-      updateParticles(dt);
-    }
-
-    render();
-    if (state.mode === 'playing' || state.mode === 'ended') {
-      updateGameHud();
-      if (lobbyOverlay.classList.contains('hidden') === false && state.mode !== 'lobby') lobbyOverlay.classList.add('hidden');
-    }
-    state.raf = requestAnimationFrame(frame);
-  }
-
-  // ============================================================
-  // 初始化
-  // ============================================================
-  resize();
-  state.lastTime = performance.now();
-  const q = new URLSearchParams(location.search);
-  const invite = normalizeCode(q.get('room'));
-  if (invite.length === 4) {
-    roomInput.value = invite;
-    menuStatus.textContent = '已填入邀请房间码：' + invite + '，输入昵称后点击「加入」。';
-  }
-  let savedName = '';
-  try { savedName = localStorage.getItem('neon_brawl_name') || ''; } catch (_) {}
-  if (savedName) nameInput.value = savedName;
-  nameInput.addEventListener('change', () => {
-    try { localStorage.setItem('neon_brawl_name', sanitizeName(nameInput.value)); } catch (_) {}
-  });
-  // 触屏设备初次检测
-  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
-    state.isTouch = true;
-    document.body.classList.add('touch');
-  }
-  // 防止移动端双击缩放
-  document.addEventListener('touchmove', (e) => { if (state.mode === 'playing') e.preventDefault(); }, { passive: false });
-  state.raf = requestAnimationFrame(frame);
-})();
+    }, { threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
 </script>
+
 </body>
 </html>

@@ -32,9 +32,15 @@
   var ringEl = document.getElementById('ring');
   var core = q.get('core') || '';
   var blobUrl = q.get('blob') || '';
-  var file = q.get('file') || '';
-  var biosUrl = q.get('bios') || '';
-  var biosFile = q.get('biosfile') || '';
+  var srcPath = q.get('src') || '';
+  var file = cleanName(q.get('file') || '');
+  var biosParam = q.get('bios') || '';
+  var biosSrc = q.get('biossrc') || '';
+  var biosFile = cleanName(q.get('biosfile') || '');
+  var mode = '';
+  var gameUrl = '';
+  var biosUrl = '';
+  var hasBios = false;
 
   function fail(msg) {
     statusEl.textContent = msg;
@@ -42,13 +48,27 @@
     ringEl.style.display = 'none';
     try { parent.postMessage({ source: 'lingling-player', type: 'error', message: msg }, location.origin); } catch (e) {}
   }
-
   function cleanName(name) {
     return String(name || '').replace(/[\\/:*?"<>|]/g, '_').slice(0, 160);
   }
+  function isSafeRomPath(p) {
+    if (typeof p !== 'string' || p.length > 300) return false;
+    if (!/^\.\/roms\/[A-Za-z0-9._\-\/\u4e00-\u9fa5 ]+\.zip$/i.test(p)) return false;
+    if (p.indexOf('..') !== -1 || p.indexOf('//') !== -1 || p.indexOf('\\') !== -1) return false;
+    return true;
+  }
 
-  file = cleanName(file);
-  if (!blobUrl || blobUrl.indexOf('blob:') !== 0 || !/\.zip$/i.test(file)) {
+  // 模式一：浏览器本地选中的 ROM（blob:）
+  if (blobUrl.indexOf('blob:') === 0 && /\.zip$/i.test(file)) {
+    mode = 'blob';
+    gameUrl = blobUrl;
+  // 模式二：站点 /roms/ 目录下由站点方部署的 ROM
+  } else if (isSafeRomPath(srcPath)) {
+    mode = 'remote';
+    if (!/\.zip$/i.test(file)) file = cleanName(srcPath.split('/').pop());
+    if (!/\.zip$/i.test(file)) { fail('没有找到有效的 ROM 压缩包'); return; }
+    gameUrl = encodeURI(srcPath);
+  } else {
     fail('没有找到有效的 ROM 压缩包');
     return;
   }
@@ -56,8 +76,15 @@
     fail('街机内核参数无效');
     return;
   }
-  var hasBios = biosUrl.indexOf('blob:') === 0 && /\.zip$/i.test(biosFile || '');
-  if (!hasBios) biosUrl = '';
+
+  // 可选 BIOS：本地 blob，或站点 /roms/ 下的 zip
+  if (biosParam.indexOf('blob:') === 0 && /\.zip$/i.test(biosFile)) {
+    biosUrl = biosParam;
+    hasBios = true;
+  } else if (isSafeRomPath(biosSrc)) {
+    biosUrl = encodeURI(biosSrc);
+    hasBios = true;
+  }
 
   // 嵌入页面时，阻止 EmulatorJS 自动聚焦把外层页面滚动到播放区
   if (window.self !== window.top) {
@@ -73,7 +100,7 @@
 
   window.EJS_player = '#game';
   window.EJS_core = core;
-  window.EJS_gameUrl = blobUrl;
+  window.EJS_gameUrl = gameUrl;
   window.EJS_gameName = file;
   window.EJS_pathtodata = './emulatorjs/';
   window.EJS_startOnLoaded = true;
@@ -88,17 +115,16 @@
   }
   if (Object.keys(defaults).length) window.EJS_defaultOptions = defaults;
 
-  function started() {
+  window.EJS_onGameStart = function () {
     loadingEl.classList.add('hide');
     setTimeout(function () { loadingEl.style.display = 'none'; }, 420);
-    try { parent.postMessage({ source: 'lingling-player', type: 'start', message: file, core: core }, location.origin); } catch (e) {}
-  }
-  window.EJS_onGameStart = started;
+    try { parent.postMessage({ source: 'lingling-player', type: 'start', message: file, core: core, mode: mode, bios: hasBios }, location.origin); } catch (e) {}
+  };
   window.EJS_ready = function () {
     statusEl.textContent = '内核已就绪，正在读取 ROM…';
     setTimeout(function () {
       if (window.EJS_emulator && !window.EJS_emulator.started) {
-        try { parent.postMessage({ source: 'lingling-player', type: 'ready', message: file, core: core }, location.origin); } catch (e) {}
+        try { parent.postMessage({ source: 'lingling-player', type: 'ready', message: file, core: core, mode: mode }, location.origin); } catch (e) {}
       }
     }, 20);
   };

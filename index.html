@@ -199,7 +199,27 @@
   .launch-btn:active:not(:disabled) { transform: translateY(0); }
   .launch-btn:disabled { cursor: not-allowed; filter: grayscale(.8); opacity: .38; box-shadow: none; }
   .launch-note { text-align: center; color: var(--dim); font-size: 11px; margin-top: -6px; line-height: 1.6; }
+  #console { scroll-margin-top: 82px; }
   .section { padding-top: 54px; }
+  .library-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+  .library-head > div { min-width: 0; }
+  .library-count { flex: 0 0 auto; font-family: var(--mono); font-size: 11px; color: #9fefff; padding: 6px 10px; border: 1px solid rgba(67, 231, 255, .24); border-radius: 999px; background: rgba(67, 231, 255, .06); white-space: nowrap; }
+  .library-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .game-card { display: flex; flex-direction: column; width: 100%; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(160deg, rgba(67, 231, 255, .08), rgba(139, 108, 255, .07) 55%, rgba(255, 255, 255, .03)); cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .game-card:hover { transform: translateY(-2px); border-color: rgba(67, 231, 255, .48); box-shadow: 0 16px 38px rgba(0, 0, 0, .35); }
+  .game-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .game-card.is-active { border-color: rgba(67, 231, 255, .62); box-shadow: 0 0 0 1px rgba(67, 231, 255, .16), 0 16px 38px rgba(0, 0, 0, .32); }
+  .game-art { position: relative; display: flex; align-items: flex-end; height: 108px; padding: 13px; overflow: hidden; border-bottom: 1px solid rgba(255, 255, 255, .08); background: radial-gradient(circle at 80% 15%, rgba(139, 108, 255, .34), transparent 58%), radial-gradient(circle at 10% 100%, rgba(67, 231, 255, .24), transparent 60%), #070c18; }
+  .game-art::after { content: ""; position: absolute; inset: 0; opacity: .3; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px); mix-blend-mode: overlay; pointer-events: none; }
+  .game-initial { position: absolute; right: -6px; top: -24px; font-family: var(--mono); font-size: 108px; font-weight: 900; line-height: 1; letter-spacing: -.08em; color: rgba(255, 255, 255, .075); user-select: none; }
+  .game-core-badge { position: relative; z-index: 1; display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 6px; font-family: var(--mono); font-size: 10px; font-weight: 800; letter-spacing: .05em; color: #04101c; background: linear-gradient(135deg, #6cecff, #a58bff); }
+  .game-body { display: flex; flex-direction: column; gap: 4px; padding: 13px 14px 15px; min-width: 0; }
+  .game-title { display: block; font-size: 15px; font-weight: 750; color: #f0f7ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-meta { display: block; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-file { display: block; margin-top: 2px; font-family: var(--mono); font-size: 10px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-play { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12px; font-weight: 700; color: #9deeff; }
+  .game-play::after { content: "→"; transition: transform .2s; }
+  .game-card:hover .game-play::after { transform: translateX(3px); }
   .section-head { margin-bottom: 18px; }
   .section-head h2 { margin-top: 10px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.02em; font-weight: 800; }
   .section-head p { margin-top: 8px; color: var(--muted); font-size: 14px; max-width: 640px; }
@@ -227,6 +247,7 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast.ok { border-color: rgba(88, 242, 165, .35); color: #ccffe6; }
   @media (max-width: 1020px) {
+    .library-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .hero { flex-direction: column; align-items: flex-start; gap: 26px; padding-top: 42px; }
     .hero-stats { padding-bottom: 0; }
     .console-grid { grid-template-columns: minmax(0, 1fr) 320px; }
@@ -235,6 +256,15 @@
     .console-grid { grid-template-columns: minmax(0, 1fr); }
     .panel { padding: 16px; }
     .guide-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .library-head { align-items: flex-start; flex-direction: column; gap: 9px; }
+    .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .game-art { height: 88px; }
+    .game-initial { font-size: 86px; top: -18px; }
+    .game-body { padding: 11px 12px 13px; }
+    .game-title { font-size: 13.5px; }
+    .game-play { font-size: 11.5px; margin-top: 6px; }
   }
   @media (max-width: 640px) {
     .wrap { width: min(1240px, 100% - 24px); }
@@ -311,7 +341,7 @@
     </div>
     <div class="hero-stats" aria-label="站点特点">
       <div class="stat"><strong>2</strong><span>街机内核</span></div>
-      <div class="stat"><strong>0</strong><span>预装 ROM</span></div>
+      <div class="stat"><strong id="statRoms">0</strong><span>站内 ROM</span></div>
       <div class="stat"><strong>100%</strong><span>本地读取</span></div>
     </div>
   </section>
@@ -417,6 +447,18 @@
     </div>
   </section>
 
+  <section class="section library-section" id="library" hidden>
+    <div class="section-head library-head">
+      <div>
+        <div class="eyebrow">ON THE SERVER</div>
+        <h2>站内游戏库</h2>
+        <p>以下 ROM 由站点部署者提供并托管在 <code>/roms/</code>，点击卡片即可直接启动。</p>
+      </div>
+      <span class="library-count" id="libraryCount"></span>
+    </div>
+    <div class="library-grid" id="libraryGrid"></div>
+  </section>
+
   <section class="section" id="guide">
     <div class="section-head">
       <div class="eyebrow">HOW IT WORKS</div>
@@ -495,12 +537,14 @@
   var state = {
     rom: null,
     romUrl: '',
+    remote: null,
     bios: null,
     biosUrl: '',
     core: 'arcade',
     running: false,
     started: false,
-    loadingTimer: null
+    loadingTimer: null,
+    manifestGames: []
   };
   var CORE_LABEL = { arcade: 'FBNeo', mame: 'MAME 2003-Plus' };
   var MAX_SIZE = 512 * 1024 * 1024;
@@ -529,6 +573,10 @@
   var biosName = $('biosName');
   var dropTitle = $('dropTitle');
   var dropSub = $('dropSub');
+  var statRoms = $('statRoms');
+  var librarySection = $('library');
+  var libraryGrid = $('libraryGrid');
+  var libraryCount = $('libraryCount');
   var toastEl = $('toast');
   var toastTimer = null;
 
@@ -547,25 +595,68 @@
     statusText.textContent = text;
     statusDot.className = 'live-dot' + (cls ? ' ' + cls : '');
   }
+  function hasSelection() { return !!(state.rom || state.remote); }
+  function selectedTitle() {
+    return state.rom ? state.rom.name : (state.remote ? state.remote.title : '');
+  }
+  function syncCoreCards() {
+    var cards = document.querySelectorAll('.core-card');
+    for (var i = 0; i < cards.length; i++) {
+      var on = cards[i].getAttribute('data-core') === state.core;
+      cards[i].classList.toggle('is-active', on);
+      cards[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+  }
+  function markActiveCard() {
+    var cards = document.querySelectorAll('.game-card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('is-active', !!state.remote && cards[i].getAttribute('data-id') === state.remote.id);
+    }
+  }
   function updateUI() {
-    var hasRom = !!state.rom;
-    fileBox.classList.toggle('has-file', hasRom);
-    romName.textContent = hasRom ? state.rom.name : '尚未选择';
-    romSize.textContent = hasRom ? fmtSize(state.rom.size) + ' · 本地读取' : '请选择街机 ROM 压缩包';
-    fileBox.title = hasRom ? state.rom.name : '';
-    biosLine.classList.toggle('has-file', !!state.bios);
-    biosName.textContent = state.bios ? state.bios.name : '未添加 BIOS';
-    clearBiosBtn.hidden = !state.bios;
-    changeBiosBtn.textContent = state.bios ? '更换 BIOS' : '选择 BIOS';
+    var hasRom = hasSelection();
+    var remoteBiosName = (state.remote && state.remote.bios) ? state.remote.bios.split('/').pop() : '';
+    var hasLocalBios = !!state.bios;
 
-    dropTitle.textContent = hasRom ? state.rom.name : '拖入街机 ROM（.zip）';
-    dropSub.textContent = hasRom ? fmtSize(state.rom.size) + ' · 已在本机就绪，选择内核后启动' : '或点击这里选择文件 · 文件不离开这台设备';
+    fileBox.classList.toggle('has-file', hasRom);
+    if (state.rom) {
+      romName.textContent = state.rom.name;
+      romSize.textContent = fmtSize(state.rom.size) + ' · 本地读取';
+    } else if (state.remote) {
+      romName.textContent = state.remote.title;
+      romSize.textContent = state.remote.file + ' · 站内 ROM';
+    } else {
+      romName.textContent = '尚未选择';
+      romSize.textContent = '请选择街机 ROM 压缩包';
+    }
+    fileBox.title = state.rom ? state.rom.name : (state.remote ? state.remote.file : '');
+
+    biosLine.classList.toggle('has-file', hasLocalBios || !!remoteBiosName);
+    if (hasLocalBios) biosName.textContent = state.bios.name;
+    else if (remoteBiosName) biosName.textContent = remoteBiosName + ' · 随游戏自动加载';
+    else biosName.textContent = '未添加 BIOS';
+    clearBiosBtn.hidden = !hasLocalBios;
+    changeBiosBtn.textContent = hasLocalBios ? '更换 BIOS' : '选择 BIOS';
+
+    if (state.rom) {
+      dropTitle.textContent = state.rom.name;
+      dropSub.textContent = fmtSize(state.rom.size) + ' · 已在本机就绪，选择内核后启动';
+    } else if (state.remote) {
+      dropTitle.textContent = state.remote.title;
+      dropSub.textContent = [state.remote.players, state.remote.category, '站内 ROM'].filter(Boolean).join(' · ');
+    } else {
+      dropTitle.textContent = '拖入街机 ROM（.zip）';
+      dropSub.textContent = '或点击这里选择文件 · 文件不离开这台设备';
+    }
+
     stageLaunchBtn.hidden = !hasRom;
     stageLaunchBtn.textContent = (state.running && !state.started) ? '正在启动…' : '用 ' + CORE_LABEL[state.core] + ' 启动游戏';
     stageLaunchBtn.disabled = state.running && !state.started;
-    pickBtn.textContent = hasRom ? '更换 ROM' : '选择 ROM 文件';
+    pickBtn.textContent = hasRom ? (state.remote ? '选择本地 ROM' : '更换 ROM') : '选择 ROM 文件';
     pickBtn.classList.toggle('is-secondary', hasRom);
-    dropNote.textContent = hasRom ? '文件不会上传 · 点上方按钮启动 · 可在右侧切换内核或添加 BIOS' : '支持 FBNeo / MAME 2003-Plus 街机 ROM 集 · 保持原文件名 · 不要解压';
+    dropNote.textContent = state.remote
+      ? '站内 ROM · 点上方按钮启动 · 可在右侧切换内核或添加 BIOS'
+      : (state.rom ? '文件不会上传 · 点上方按钮启动 · 可在右侧切换内核或添加 BIOS' : '支持 FBNeo / MAME 2003-Plus 街机 ROM 集 · 保持原文件名 · 不要解压');
     stage.classList.toggle('playing', state.running);
 
     launchBtn.disabled = !hasRom;
@@ -578,6 +669,7 @@
     }
     resetBtn.disabled = !hasRom && !state.running;
     fullscreenBtn.disabled = !state.running;
+    markActiveCard();
   }
   function ensureWebGL2() {
     try {
@@ -586,6 +678,18 @@
     } catch (e) { return false; }
   }
   function pickRom() { romInput.click(); }
+  function clearPlayback() {
+    clearTimeout(state.loadingTimer);
+    state.running = false;
+    state.started = false;
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    emptyStage.hidden = false;
+    stage.classList.remove('playing', 'is-dragging');
+    if (document.fullscreenElement === stage) {
+      try { document.exitFullscreen(); } catch (e) {}
+    }
+  }
   function setRom(file) {
     if (!file) return;
     if (!/\.zip$/i.test(file.name)) {
@@ -594,10 +698,13 @@
     }
     if (!file.size) { toast('这个文件是空的'); return; }
     if (file.size > MAX_SIZE) { toast('文件超过 512 MB，浏览器内运行可能内存不足'); return; }
+    if (state.running) clearPlayback();
     if (state.romUrl) URL.revokeObjectURL(state.romUrl);
+    state.remote = null;
     state.rom = file;
     state.romUrl = URL.createObjectURL(file);
     romInput.value = '';
+    setStatus('ROM 已就绪，等待启动', '');
     updateUI();
   }
   function setBios(file) {
@@ -622,28 +729,42 @@
     updateUI();
   }
   function resetAll() {
-    clearTimeout(state.loadingTimer);
-    state.running = false;
-    state.started = false;
+    clearPlayback();
     state.rom = null;
+    state.remote = null;
     state.bios = null;
     if (state.romUrl) URL.revokeObjectURL(state.romUrl);
     if (state.biosUrl) URL.revokeObjectURL(state.biosUrl);
     state.romUrl = '';
     state.biosUrl = '';
-    frame.hidden = true;
-    frame.removeAttribute('src');
-    emptyStage.hidden = false;
     romInput.value = '';
     biosInput.value = '';
-    if (document.fullscreenElement === stage) {
-      try { document.exitFullscreen(); } catch (e) {}
-    }
     setStatus('等待 ROM', '');
     updateUI();
   }
+  function selectRemoteGame(game) {
+    if (!game) return;
+    clearPlayback();
+    if (state.romUrl) URL.revokeObjectURL(state.romUrl);
+    if (state.biosUrl) URL.revokeObjectURL(state.biosUrl);
+    state.rom = null;
+    state.romUrl = '';
+    state.bios = null;
+    state.biosUrl = '';
+    romInput.value = '';
+    biosInput.value = '';
+    state.remote = game;
+    state.core = game.core === 'mame' ? 'mame' : 'arcade';
+    syncCoreCards();
+    setStatus('已选择站内 ROM，等待启动', '');
+    updateUI();
+    var consoleEl = $('console');
+    if (consoleEl && consoleEl.scrollIntoView) {
+      try { consoleEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    }
+  }
   function launch() {
-    if (!state.rom) { pickRom(); return; }
+    if (!hasSelection()) { pickRom(); return; }
     if (!ensureWebGL2()) {
       toast('当前浏览器不支持 WebGL2，无法启动模拟器。请换新版 Chrome / Edge / Firefox 或开启硬件加速。');
       return;
@@ -652,18 +773,26 @@
     state.running = true;
     state.started = false;
     var params = new URLSearchParams();
-    params.set('blob', state.romUrl);
-    params.set('file', state.rom.name);
+    if (state.rom) {
+      params.set('blob', state.romUrl);
+      params.set('file', state.rom.name);
+    } else {
+      params.set('src', state.remote.src);
+      params.set('file', state.remote.file);
+    }
     params.set('core', state.core);
     if (state.bios && state.biosUrl) {
       params.set('bios', state.biosUrl);
       params.set('biosfile', state.bios.name);
+    } else if (state.remote && state.remote.bios) {
+      params.set('biossrc', state.remote.bios);
+      params.set('biosfile', state.remote.bios.split('/').pop());
     }
     params.set('t', String(Date.now()));
     emptyStage.hidden = true;
     frame.hidden = false;
     frame.src = './player.html?' + params.toString();
-    setStatus('正在启动 ' + CORE_LABEL[state.core] + ' · ' + state.rom.name, 'loading');
+    setStatus('正在启动 ' + CORE_LABEL[state.core] + ' · ' + selectedTitle(), 'loading');
     updateUI();
     state.loadingTimer = setTimeout(function () {
       if (state.running && !state.started) {
@@ -679,13 +808,116 @@
   function pickCore(core) {
     if (!CORE_LABEL[core] || state.core === core) return;
     state.core = core;
-    var cards = document.querySelectorAll('.core-card');
-    for (var i = 0; i < cards.length; i++) {
-      var on = cards[i].getAttribute('data-core') === core;
-      cards[i].classList.toggle('is-active', on);
-      cards[i].setAttribute('aria-checked', on ? 'true' : 'false');
-    }
+    syncCoreCards();
     updateUI();
+  }
+  function safeZipName(name) {
+    return typeof name === 'string' && name.length <= 120 && /^[A-Za-z0-9._\-\u4e00-\u9fa5 ]+\.zip$/i.test(name) && name.indexOf('..') === -1;
+  }
+  function normalizeGames(data) {
+    var list = Array.isArray(data) ? data : (data && Array.isArray(data.games) ? data.games : []);
+    var out = [];
+    var seen = {};
+    list.forEach(function (g, idx) {
+      if (!g || typeof g !== 'object') return;
+      var title = String(g.title || '').trim().slice(0, 80);
+      var file = String(g.file || '').trim();
+      if (!title || !safeZipName(file)) return;
+      var id = String(g.id || ('game-' + idx)).trim().slice(0, 40).replace(/[^A-Za-z0-9_-]/g, '-');
+      if (!id) id = 'game-' + idx;
+      if (seen[id]) id = id + '-' + idx;
+      seen[id] = true;
+      var biosFile = (typeof g.bios === 'string' && safeZipName(g.bios.trim())) ? g.bios.trim() : '';
+      out.push({
+        id: id,
+        title: title,
+        file: file,
+        core: g.core === 'mame' ? 'mame' : 'arcade',
+        biosFile: biosFile,
+        bios: biosFile ? './roms/' + biosFile : '',
+        category: String(g.category || '').trim().slice(0, 20),
+        players: String(g.players || '').trim().slice(0, 20),
+        desc: String(g.desc || '').trim().slice(0, 120),
+        src: './roms/' + file
+      });
+    });
+    return out;
+  }
+  function renderLibrary(games) {
+    libraryGrid.innerHTML = '';
+    if (!games.length) {
+      librarySection.hidden = true;
+      statRoms.textContent = '0';
+      return;
+    }
+    librarySection.hidden = false;
+    statRoms.textContent = String(games.length);
+    libraryCount.textContent = games.length + ' 款已部署';
+    games.forEach(function (game) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'game-card';
+      btn.setAttribute('data-id', game.id);
+      btn.setAttribute('aria-label', '选择 ' + game.title);
+
+      var art = document.createElement('span');
+      art.className = 'game-art';
+      var initial = document.createElement('span');
+      initial.className = 'game-initial';
+      initial.textContent = game.title.slice(0, 1).toUpperCase();
+      var badge = document.createElement('span');
+      badge.className = 'game-core-badge';
+      badge.textContent = CORE_LABEL[game.core];
+      art.appendChild(initial);
+      art.appendChild(badge);
+
+      var body = document.createElement('span');
+      body.className = 'game-body';
+      var title = document.createElement('span');
+      title.className = 'game-title';
+      title.textContent = game.title;
+      body.appendChild(title);
+      var metaParts = [];
+      if (game.players) metaParts.push(game.players);
+      if (game.category) metaParts.push(game.category);
+      if (metaParts.length) {
+        var meta = document.createElement('span');
+        meta.className = 'game-meta';
+        meta.textContent = metaParts.join(' · ');
+        body.appendChild(meta);
+      }
+      if (game.desc) {
+        var desc = document.createElement('span');
+        desc.className = 'game-meta';
+        desc.textContent = game.desc;
+        body.appendChild(desc);
+      }
+      var fname = document.createElement('span');
+      fname.className = 'game-file';
+      fname.textContent = game.file + (game.biosFile ? ' + ' + game.biosFile : '');
+      body.appendChild(fname);
+      var play = document.createElement('span');
+      play.className = 'game-play';
+      var playText = document.createElement('span');
+      playText.textContent = '启动游戏';
+      play.appendChild(playText);
+      body.appendChild(play);
+
+      btn.appendChild(art);
+      btn.appendChild(body);
+      btn.addEventListener('click', function () { selectRemoteGame(game); });
+      libraryGrid.appendChild(btn);
+    });
+    markActiveCard();
+  }
+  function loadLibrary() {
+    fetch('./roms/manifest.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (data) {
+        state.manifestGames = normalizeGames(data);
+        renderLibrary(state.manifestGames);
+      })
+      .catch(function () { renderLibrary([]); });
   }
 
   pickBtn.addEventListener('click', function (e) { e.stopPropagation(); pickRom(); });
@@ -697,7 +929,7 @@
   });
   emptyStage.addEventListener('keydown', function (e) {
     if (e.target !== emptyStage) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (state.rom) launch(); else pickRom(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (hasSelection()) launch(); else pickRom(); }
   });
   romInput.addEventListener('change', function () { setRom(romInput.files && romInput.files[0]); });
   biosInput.addEventListener('change', function () { setBios(biosInput.files && biosInput.files[0]); });
@@ -745,7 +977,7 @@
     if (d.type === 'start') {
       state.started = true;
       clearTimeout(state.loadingTimer);
-      setStatus('已启动 · ' + CORE_LABEL[state.core] + (state.bios ? ' · 已加载 BIOS' : ''), 'running');
+      setStatus('已启动 · ' + CORE_LABEL[state.core] + (d.bios ? ' · 已加载 BIOS' : ''), 'running');
       updateUI();
     } else if (d.type === 'error') {
       state.started = false;
@@ -761,7 +993,9 @@
     }
   });
 
+  syncCoreCards();
   updateUI();
+  loadLibrary();
 })();
 </script>
 </body>

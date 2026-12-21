@@ -1,74 +1,768 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<meta name="description" content="站点维护中">
-<title>LINGLING · 站点维护中</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINGLING ARCADE · 网页街机模拟器</title>
+<meta name="description" content="把你自己合法持有的街机 ROM 放进浏览器运行。站内不预装任何 ROM，文件只在本机读取、不会上传。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2343e7ff'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='900' text-anchor='middle' fill='%2304101c'%3EL%3C/text%3E%3C/svg%3E">
 <style>
+  :root {
+    --bg: #05070f;
+    --panel: rgba(255, 255, 255, .055);
+    --panel-strong: rgba(255, 255, 255, .085);
+    --line: rgba(255, 255, 255, .11);
+    --line-strong: rgba(255, 255, 255, .2);
+    --text: #f3f6ff;
+    --muted: #97a8c4;
+    --dim: #6f809d;
+    --cyan: #43e7ff;
+    --violet: #8b6cff;
+    --green: #58f2a5;
+    --amber: #ffc76b;
+    --danger: #ff8e8e;
+    --radius: 24px;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { min-height: 100%; }
+  html { scroll-behavior: smooth; }
   body {
     min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    background:
-      radial-gradient(900px 500px at 15% 0%, rgba(67, 231, 255, .16), transparent 60%),
-      radial-gradient(800px 500px at 100% 100%, rgba(139, 92, 246, .14), transparent 60%),
-      #05070f;
-    color: #f4f7ff;
-    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
-  .card {
-    width: min(560px, 100%);
-    padding: 42px 32px;
-    text-align: center;
-    border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: 28px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03));
-    box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 520px at 8% -5%, rgba(67, 231, 255, .16), transparent 62%),
+      radial-gradient(760px 540px at 100% 8%, rgba(139, 108, 255, .17), transparent 64%),
+      radial-gradient(900px 600px at 50% 110%, rgba(30, 110, 255, .1), transparent 65%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, #000 20%, transparent 80%);
+    mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, #000 20%, transparent 80%);
+  }
+  button, input { font: inherit; }
+  button { color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  code { font-family: var(--mono); font-size: .9em; color: #a9edff; background: rgba(67, 231, 255, .08); border: 1px solid rgba(67, 231, 255, .16); border-radius: 6px; padding: 1px 6px; }
+  [hidden] { display: none !important; }
+  .glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .06);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
   }
-  .logo {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 22px;
-    display: grid;
-    place-items: center;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #43e7ff, #7c6cff);
-    color: #04101c;
-    font-size: 34px;
-    font-weight: 900;
-    box-shadow: 0 0 36px rgba(67, 231, 255, .35);
+  .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(5, 7, 15, .72);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
-  h1 { font-size: clamp(22px, 5vw, 30px); letter-spacing: .02em; }
-  p { margin-top: 14px; color: #b9c6dd; line-height: 1.75; font-size: 15px; }
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 24px;
-    padding: 8px 14px;
-    border: 1px solid rgba(67, 231, 255, .25);
-    border-radius: 999px;
-    color: #9deeff;
-    font-size: 13px;
-    background: rgba(67, 231, 255, .06);
+  .nav-wrap { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .06em; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #04101c; font-size: 21px; font-weight: 900;
+    box-shadow: 0 0 24px rgba(67, 231, 255, .35);
   }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #43e7ff; box-shadow: 0 0 12px #43e7ff; }
+  .brand-name { font-size: 15px; }
+  .brand-sub { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .18em; color: var(--cyan); padding: 3px 7px; border: 1px solid rgba(67, 231, 255, .28); border-radius: 6px; background: rgba(67, 231, 255, .07); }
+  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--muted); }
+  .nav-links a { transition: color .2s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-badges { display: flex; gap: 8px; }
+  .nav-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c6d9f4; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .04); white-space: nowrap; }
+  .nav-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .hero { padding: 56px 0 34px; display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+  .hero-copy { max-width: 760px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: #9fefff; text-transform: uppercase; }
+  .eyebrow::before { content: ""; width: 20px; height: 1px; background: linear-gradient(90deg, var(--cyan), transparent); }
+  h1 { margin-top: 16px; font-size: clamp(34px, 5.2vw, 62px); line-height: 1.12; letter-spacing: -.035em; font-weight: 850; }
+  .grad { background: linear-gradient(100deg, #7df0ff 0%, #70bfff 42%, #b59cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-copy p { margin-top: 20px; max-width: 660px; color: #b6c5dc; font-size: clamp(14px, 1.6vw, 16px); line-height: 1.85; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .hero-tags span { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: #a8c6e6; padding: 6px 11px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 8px; }
+  .hero-stats { display: flex; gap: 10px; flex-shrink: 0; padding-bottom: 4px; }
+  .stat { min-width: 94px; padding: 16px 15px; border-radius: 18px; background: rgba(255, 255, 255, .045); border: 1px solid var(--line); text-align: center; backdrop-filter: blur(12px); }
+  .stat strong { display: block; font-family: var(--mono); font-size: 24px; line-height: 1.1; color: #eafcff; }
+  .stat span { display: block; margin-top: 7px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .console-wrap { padding-top: 8px; }
+  .console-grid { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 18px; align-items: start; }
+  .stage-card { border-radius: var(--radius); overflow: hidden; }
+  .stage-top { min-height: 54px; padding: 10px 14px 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .stage-status { display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 13px; color: #c9d8ee; }
+  .stage-status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .live-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--dim); transition: background .25s, box-shadow .25s; }
+  .live-dot.loading { background: var(--amber); box-shadow: 0 0 12px rgba(255, 199, 107, .8); animation: pulse 1.2s ease-in-out infinite; }
+  .live-dot.running { background: var(--green); box-shadow: 0 0 12px rgba(88, 242, 165, .85); }
+  .live-dot.error { background: var(--danger); box-shadow: 0 0 12px rgba(255, 142, 142, .8); }
+  @keyframes pulse { 50% { opacity: .4; } }
+  .stage-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .ghost-btn { border: 1px solid var(--line); background: rgba(255, 255, 255, .045); color: #dce9fb; border-radius: 9px; padding: 6px 11px; font-size: 12px; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; white-space: nowrap; }
+  .ghost-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .1); border-color: var(--line-strong); }
+  .ghost-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(30, 65, 120, .28), transparent 62%),
+      #03050c;
+    overflow: hidden;
+  }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+  .stage.is-dragging { outline: 2px dashed var(--cyan); outline-offset: -12px; }
+  .empty-stage { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; cursor: pointer; transition: background .2s; }
+  .empty-stage:hover { background: rgba(67, 231, 255, .025); }
+  .empty-stage:focus-visible { outline: 2px solid var(--cyan); outline-offset: -8px; }
+  .empty-stage[hidden] { display: none; }
+  .insert-visual { position: relative; width: 108px; height: 108px; margin-bottom: 20px; display: grid; place-items: center; }
+  .orbit { position: absolute; border-radius: 50%; border: 1px solid rgba(67, 231, 255, .25); }
+  .orbit-1 { inset: 0; border-style: dashed; animation: spin 26s linear infinite; }
+  .orbit-2 { inset: 13px; border-color: rgba(139, 108, 255, .35); animation: spin 18s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .insert-disc { position: relative; width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; color: #9df2ff; background: linear-gradient(145deg, rgba(67, 231, 255, .18), rgba(139, 108, 255, .18)); border: 1px solid rgba(120, 225, 255, .35); box-shadow: 0 0 38px rgba(67, 231, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .18); }
+  .insert-disc svg { width: 32px; height: 32px; }
+  .empty-title { max-width: min(600px, 92%); overflow-wrap: anywhere; font-size: clamp(18px, 2.4vw, 24px); font-weight: 750; letter-spacing: -.01em; }
+  .empty-sub { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .empty-actions { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .pick-btn { border: 1px solid rgba(67, 231, 255, .42); background: linear-gradient(135deg, rgba(67, 231, 255, .17), rgba(139, 108, 255, .17)); color: #eafdff; border-radius: 12px; padding: 10px 20px; font-size: 14px; font-weight: 650; cursor: pointer; box-shadow: 0 8px 26px rgba(0, 0, 0, .28); transition: transform .2s, background .2s, border-color .2s; }
+  .pick-btn:hover { transform: translateY(-1px); background: linear-gradient(135deg, rgba(67, 231, 255, .26), rgba(139, 108, 255, .26)); border-color: rgba(67, 231, 255, .7); }
+  .pick-btn.is-secondary { padding: 7px 15px; font-size: 12.5px; font-weight: 600; background: rgba(255, 255, 255, .05); border-color: var(--line); color: #d6e5fb; box-shadow: none; }
+  .pick-btn.is-secondary:hover { background: rgba(255, 255, 255, .1); border-color: var(--line-strong); }
+  .launch-stage-btn { min-width: 216px; padding: 12px 26px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 800; color: #03111e; background: linear-gradient(115deg, #6cecff 0%, #7fb5ff 48%, #a58bff 100%); box-shadow: 0 12px 30px rgba(67, 170, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  .launch-stage-btn:hover { transform: translateY(-1px); background: linear-gradient(115deg, #7defff 0%, #8fc0ff 48%, #b19bff 100%); border-color: transparent; }
+  .drop-note { margin-top: 14px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; color: var(--dim); line-height: 1.7; }
+  #playerFrame { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; border: 0; background: #04060d; }
+  #playerFrame[hidden] { display: none; }
+  .stage:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
+  .stage:fullscreen::after { display: none; }
+  .stage-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 15px; padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, .08); color: var(--muted); font-size: 12px; }
+  .kbd-hint { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  kbd { font-family: var(--mono); font-size: 10px; color: #d6ecff; background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-bottom-color: rgba(255, 255, 255, .18); border-radius: 5px; padding: 2px 5px; }
+  .panel { border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 17px; }
+  .panel-block { padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, .075); }
+  .panel-block:last-of-type { padding-bottom: 0; border-bottom: 0; }
+  .block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 12px; font-weight: 650; letter-spacing: .06em; color: #cfe0f6; }
+  .block-head em { font-style: normal; font-weight: 500; color: var(--dim); letter-spacing: 0; margin-left: 4px; }
+  .text-btn { border: 0; background: none; color: var(--cyan); font-size: 12px; cursor: pointer; padding: 2px 0; }
+  .text-btn:hover { text-decoration: underline; }
+  .file-box { display: flex; align-items: center; gap: 11px; padding: 11px; border: 1px solid var(--line); border-radius: 14px; background: rgba(2, 5, 13, .35); min-width: 0; }
+  .file-icon { width: 38px; height: 42px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 9px; font-family: var(--mono); font-size: 9px; font-weight: 800; letter-spacing: .06em; color: #07121f; background: linear-gradient(145deg, #7defff, #8f84ff); clip-path: polygon(0 0, 72% 0, 100% 24%, 100% 100%, 0 100%); }
+  .file-meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .file-meta strong { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-meta span { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-box.has-file { border-color: rgba(67, 231, 255, .32); background: rgba(67, 231, 255, .045); }
+  .bios-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border: 1px dashed var(--line); border-radius: 11px; font-size: 12px; color: var(--muted); }
+  .bios-line.has-file { border-style: solid; border-color: rgba(88, 242, 165, .3); color: #c9ffe4; background: rgba(88, 242, 165, .035); }
+  .bios-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .icon-btn { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: #d5e5fa; cursor: pointer; line-height: 1; font-size: 14px; }
+  .icon-btn[hidden] { display: none; }
+  .fine { margin-top: 8px; color: var(--dim); font-size: 11px; line-height: 1.65; }
+  .core-list { display: flex; flex-direction: column; gap: 9px; }
+  .core-card { display: flex; align-items: flex-start; gap: 11px; width: 100%; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(2, 5, 13, .3); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; }
+  .core-card:hover { border-color: rgba(255, 255, 255, .22); }
+  .core-card.is-active { border-color: rgba(67, 231, 255, .55); background: linear-gradient(135deg, rgba(67, 231, 255, .09), rgba(139, 108, 255, .08)); box-shadow: 0 0 0 1px rgba(67, 231, 255, .12), 0 8px 24px rgba(0, 0, 0, .22); }
+  .core-radio { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 2px; border-radius: 50%; border: 1.5px solid #627494; display: grid; place-items: center; transition: border-color .2s; }
+  .core-card.is-active .core-radio { border-color: var(--cyan); }
+  .core-card.is-active .core-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px rgba(67, 231, 255, .7); }
+  .core-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .core-text strong { font-size: 13px; font-weight: 700; color: #f0f7ff; }
+  .core-text strong i { display: inline-block; vertical-align: 1px; margin-left: 4px; padding: 1px 6px; border-radius: 5px; font-style: normal; font-size: 10px; font-weight: 600; color: #06131f; background: var(--cyan); }
+  .core-text small { color: var(--muted); font-size: 11px; line-height: 1.55; }
+  .launch-btn { width: 100%; border: 0; border-radius: 15px; padding: 14px 16px; font-size: 15px; font-weight: 750; letter-spacing: .01em; color: #03111e; cursor: pointer; background: linear-gradient(115deg, #6cecff 0%, #7fb5ff 48%, #a58bff 100%); box-shadow: 0 12px 30px rgba(67, 170, 255, .24), inset 0 1px 0 rgba(255, 255, 255, .55); transition: transform .2s, box-shadow .2s, filter .2s; }
+  .launch-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 16px 36px rgba(67, 170, 255, .32), inset 0 1px 0 rgba(255, 255, 255, .55); filter: saturate(1.08); }
+  .launch-btn:active:not(:disabled) { transform: translateY(0); }
+  .launch-btn:disabled { cursor: not-allowed; filter: grayscale(.8); opacity: .38; box-shadow: none; }
+  .launch-note { text-align: center; color: var(--dim); font-size: 11px; margin-top: -6px; line-height: 1.6; }
+  .section { padding-top: 54px; }
+  .section-head { margin-bottom: 18px; }
+  .section-head h2 { margin-top: 10px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.02em; font-weight: 800; }
+  .section-head p { margin-top: 8px; color: var(--muted); font-size: 14px; max-width: 640px; }
+  .guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .guide-card { padding: 22px; border-radius: 20px; }
+  .step-no { font-family: var(--mono); font-size: 12px; color: var(--cyan); letter-spacing: .12em; }
+  .guide-card h3 { margin-top: 11px; font-size: 16px; font-weight: 750; }
+  .guide-card p { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+  .faq-list { border-radius: 20px; overflow: hidden; }
+  .faq-list details { border-bottom: 1px solid rgba(255, 255, 255, .075); }
+  .faq-list details:last-child { border-bottom: 0; }
+  .faq-list summary { position: relative; list-style: none; cursor: pointer; padding: 17px 50px 17px 22px; font-size: 14px; font-weight: 650; color: #e7f2ff; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 18px; font-weight: 400; color: var(--cyan); transition: transform .2s; }
+  .faq-list details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  .faq-list details p { padding: 0 22px 19px; color: #aabbd4; font-size: 13px; line-height: 1.85; }
+  .faq-list details p strong { color: #e7f2ff; font-weight: 650; }
+  footer { margin-top: 54px; padding: 28px 0 38px; border-top: 1px solid rgba(255, 255, 255, .07); color: var(--dim); font-size: 12px; }
+  .footer-wrap { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .footer-wrap p { max-width: 740px; line-height: 1.8; }
+  .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+  .footer-links a { color: #9fb4d2; border-bottom: 1px solid rgba(159, 180, 210, .3); }
+  .footer-links a:hover { color: #fff; }
+  .toast { position: fixed; left: 50%; bottom: 26px; z-index: 80; transform: translate(-50%, 16px); max-width: min(520px, calc(100vw - 32px)); padding: 11px 17px; border-radius: 13px; background: rgba(13, 20, 36, .94); border: 1px solid rgba(255, 142, 142, .4); color: #ffdada; font-size: 13px; line-height: 1.6; box-shadow: 0 16px 46px rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.ok { border-color: rgba(88, 242, 165, .35); color: #ccffe6; }
+  @media (max-width: 1020px) {
+    .hero { flex-direction: column; align-items: flex-start; gap: 26px; padding-top: 42px; }
+    .hero-stats { padding-bottom: 0; }
+    .console-grid { grid-template-columns: minmax(0, 1fr) 320px; }
+  }
+  @media (max-width: 860px) {
+    .console-grid { grid-template-columns: minmax(0, 1fr); }
+    .panel { padding: 16px; }
+    .guide-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .wrap { width: min(1240px, 100% - 24px); }
+    .nav-wrap { height: 60px; }
+    .nav-links { display: none; }
+    .nav-badge:not(:first-child) { display: none; }
+    .brand-name { font-size: 13px; }
+    .brand-sub { font-size: 10px; padding: 2px 6px; }
+    .hero { padding: 34px 0 24px; gap: 22px; }
+    .hero-copy p { font-size: 13.5px; margin-top: 16px; }
+    .hero-stats { width: 100%; gap: 8px; }
+    .stat { flex: 1; min-width: 0; padding: 12px 7px; border-radius: 14px; }
+    .stat strong { font-size: 20px; }
+    .stat span { font-size: 10px; }
+    .stage-top { min-height: 48px; padding: 8px 10px 8px 13px; }
+    .stage { aspect-ratio: 4 / 3; min-height: 372px; }
+    .stage.playing { min-height: 0; aspect-ratio: 4 / 3; }
+    .empty-stage { padding: 18px; }
+    .insert-visual { width: 78px; height: 78px; margin-bottom: 12px; }
+    .insert-disc { width: 50px; height: 50px; border-radius: 14px; }
+    .insert-disc svg { width: 26px; height: 26px; }
+    .empty-title { font-size: 18px; }
+    .empty-sub { font-size: 12px; }
+    .empty-actions { margin-top: 14px; gap: 8px; }
+    .pick-btn { padding: 9px 17px; font-size: 13px; }
+    .launch-stage-btn { min-width: 200px; padding: 10px 20px; font-size: 14px; }
+    .pick-btn.is-secondary { padding: 6px 13px; font-size: 11.5px; }
+    .drop-note { font-size: 9.5px; margin-top: 10px; }
+    .stage-foot { padding: 10px 12px; gap: 7px 11px; font-size: 11px; }
+    .section { padding-top: 40px; }
+    .guide-card { padding: 18px; }
+    .faq-list summary { padding: 15px 42px 15px 16px; font-size: 13px; }
+    .faq-list summary::after { right: 16px; }
+    .faq-list details p { padding: 0 16px 16px; font-size: 12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .orbit, .live-dot.loading { animation: none; }
+  }
 </style>
 </head>
 <body>
-  <main class="card">
-    <div class="logo">L</div>
-    <h1>站点维护中</h1>
-    <p>旧游戏内容已全部下线，页面整理完成后会重新开放。</p>
-    <div class="status"><span class="dot"></span>linglingnb.bbroot.com</div>
-  </main>
+
+<header class="topbar">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="#top" aria-label="LINGLING ARCADE 首页">
+      <span class="brand-mark">L</span>
+      <span class="brand-name">LINGLING</span>
+      <span class="brand-sub">ARCADE</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#console">模拟器</a>
+      <a href="#guide">使用说明</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="nav-badges">
+      <span class="nav-badge"><i></i>本地运行</span>
+      <span class="nav-badge">不上传文件</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">WEB ARCADE CONSOLE</div>
+      <h1>把你的街机 ROM，<br><span class="grad">直接搬进浏览器。</span></h1>
+      <p>站内不预装任何游戏 ROM。选一个你自己合法持有的街机 ROM <code>.zip</code>，挑好内核，直接开打——文件只在本机浏览器读取，不会上传服务器。</p>
+      <div class="hero-tags">
+        <span>FBNeo</span>
+        <span>MAME 2003-Plus</span>
+        <span>CPS · NEO GEO · IGS PGM</span>
+      </div>
+    </div>
+    <div class="hero-stats" aria-label="站点特点">
+      <div class="stat"><strong>2</strong><span>街机内核</span></div>
+      <div class="stat"><strong>0</strong><span>预装 ROM</span></div>
+      <div class="stat"><strong>100%</strong><span>本地读取</span></div>
+    </div>
+  </section>
+
+  <section class="console-wrap" id="console" aria-label="网页街机模拟器">
+    <div class="console-grid">
+      <div class="stage-card glass">
+        <div class="stage-top">
+          <div class="stage-status">
+            <span class="live-dot" id="statusDot"></span>
+            <span id="statusText" aria-live="polite">等待 ROM</span>
+          </div>
+          <div class="stage-actions">
+            <button class="ghost-btn" id="fullscreenBtn" type="button" disabled>全屏</button>
+            <button class="ghost-btn" id="resetBtn" type="button" disabled>清空</button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="empty-stage" id="emptyStage" role="button" tabindex="0" aria-label="选择或拖入街机 ROM 压缩包">
+            <div class="insert-visual" aria-hidden="true">
+              <span class="orbit orbit-1"></span>
+              <span class="orbit orbit-2"></span>
+              <span class="insert-disc">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.8 4.2a2.6 2.6 0 0 1-4.5 1.2L14.2 16H9.8l-1.4 1.8a2.6 2.6 0 0 1-4.5-1.2l-.8-4.2A4.5 4.5 0 0 1 7.5 7Z"/>
+                  <path d="M8 10.2v3.2M6.4 11.8h3.2"/>
+                  <circle cx="15.2" cy="10.9" r=".8" fill="currentColor" stroke="none"/>
+                  <circle cx="17.4" cy="13" r=".8" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+            </div>
+            <div class="empty-title" id="dropTitle">拖入街机 ROM（.zip）</div>
+            <div class="empty-sub" id="dropSub">或点击这里选择文件 · 文件不离开这台设备</div>
+            <div class="empty-actions">
+              <button class="pick-btn launch-stage-btn" id="stageLaunchBtn" type="button" hidden>用 FBNeo 启动游戏</button>
+              <button class="pick-btn" id="pickBtn" type="button">选择 ROM 文件</button>
+            </div>
+            <div class="drop-note" id="dropNote">支持 FBNeo / MAME 2003-Plus 街机 ROM 集 · 保持原文件名 · 不要解压</div>
+          </div>
+          <iframe id="playerFrame" title="街机模拟器运行窗口" allow="autoplay; fullscreen; gamepad" hidden></iframe>
+        </div>
+
+        <div class="stage-foot" aria-label="默认键盘操作">
+          <span class="kbd-hint"><kbd>方向键</kbd> 移动</span>
+          <span class="kbd-hint"><kbd>Z</kbd><kbd>X</kbd><kbd>A</kbd><kbd>S</kbd> A / B / C / D</span>
+          <span class="kbd-hint"><kbd>V</kbd> 投币</span>
+          <span class="kbd-hint"><kbd>Enter</kbd> 开始</span>
+          <span class="kbd-hint">点游戏画面获取键盘焦点 · 触屏自动显示虚拟手柄</span>
+        </div>
+      </div>
+
+      <aside class="panel glass" aria-label="ROM 与内核设置">
+        <div class="panel-block">
+          <div class="block-head">
+            <span>当前 ROM</span>
+            <button class="text-btn" id="changeRomBtn" type="button">选择文件</button>
+          </div>
+          <div class="file-box" id="fileBox">
+            <div class="file-icon">ZIP</div>
+            <div class="file-meta">
+              <strong id="romName">尚未选择</strong>
+              <span id="romSize">请选择街机 ROM 压缩包</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head">
+            <span>BIOS 文件<em>可选</em></span>
+            <button class="text-btn" id="changeBiosBtn" type="button">选择 BIOS</button>
+          </div>
+          <div class="bios-line" id="biosLine">
+            <span id="biosName">未添加 BIOS</span>
+            <button class="icon-btn" id="clearBiosBtn" type="button" hidden aria-label="移除 BIOS">×</button>
+          </div>
+          <p class="fine">Neo Geo 等游戏如提示缺少 BIOS，可在此补选 neogeo.zip 等 BIOS 压缩包。</p>
+        </div>
+
+        <div class="panel-block">
+          <div class="block-head"><span>选择街机内核</span></div>
+          <div class="core-list" role="radiogroup" aria-label="街机内核">
+            <button class="core-card is-active" data-core="arcade" type="button" role="radio" aria-checked="true">
+              <span class="core-radio"></span>
+              <span class="core-text">
+                <strong>FBNeo<i>推荐</i></strong>
+                <small>FinalBurn Neo · CPS1 / CPS2 / Neo Geo / IGS PGM</small>
+              </span>
+            </button>
+            <button class="core-card" data-core="mame" type="button" role="radio" aria-checked="false">
+              <span class="core-radio"></span>
+              <span class="core-text">
+                <strong>MAME 2003-Plus</strong>
+                <small>兼容 MAME 0.78+ ROM 集，老游戏兼容面广</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <button class="launch-btn" id="launchBtn" type="button" disabled>选择 ROM 后启动</button>
+        <p class="launch-note">文件只在浏览器本地运行，不会上传；刷新或清空后释放。</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="guide">
+    <div class="section-head">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2>三步开玩</h2>
+      <p>本站只提供开源模拟器加载界面与内核，不提供任何 ROM 文件。</p>
+    </div>
+    <div class="guide-grid">
+      <article class="guide-card glass">
+        <span class="step-no">01 / ROM</span>
+        <h3>准备 ROM 压缩包</h3>
+        <p>准备你自己合法持有的街机 ROM，保持 <code>.zip</code> 原样和原文件名，不要解压。压缩包内不要多套一层文件夹。</p>
+      </article>
+      <article class="guide-card glass">
+        <span class="step-no">02 / CORE</span>
+        <h3>选择内核</h3>
+        <p>优先用 FBNeo 试 CPS、Neo Geo、IGS PGM 游戏；如果提示 Romset is unknown 或黑屏，再换 MAME 2003-Plus 试试。</p>
+      </article>
+      <article class="guide-card glass">
+        <span class="step-no">03 / PLAY</span>
+        <h3>本地启动</h3>
+        <p>点击启动后，ROM 只在本机浏览器中读取运行。需要 BIOS 的游戏，可在右侧额外选择对应的 BIOS 压缩包。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="section-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>常见问题</h2>
+    </div>
+    <div class="faq-list glass">
+      <details open>
+        <summary>为什么站内没有拳皇、三国战纪这类游戏？</summary>
+        <p>这些是受版权保护的商业街机 ROM，本站只提供开源模拟器界面，不下载、不打包、不分发任何 ROM 文件。你只能用自己合法持有的 ROM 压缩包本地运行。</p>
+      </details>
+      <details>
+        <summary>提示 Romset is unknown、缺文件或黑屏怎么办？</summary>
+        <p><strong>先确认三件事：</strong>ROM 保持原始 <code>.zip</code> 文件名且没有解压；尝试在两个内核之间切换（FBNeo 与 MAME 2003-Plus 对 ROM 集的命名和版本要求不同）；需要 BIOS 的游戏在右侧补选 BIOS 压缩包。克隆版 ROM 需要把父 ROM 的文件一起打包进同一个 zip，部分后期游戏和 IGS PGM 游戏建议优先使用 FBNeo。</p>
+      </details>
+      <details>
+        <summary>键盘怎么操作？</summary>
+        <p>默认：方向键移动，<code>Z</code> / <code>X</code> / <code>A</code> / <code>S</code> 对应 A / B / C / D 键，<code>V</code> 投币，<code>Enter</code> 开始。点一下游戏画面让它拿到键盘焦点；也可以在游戏画面底部的模拟器工具栏里改键。手机和平板会自动显示虚拟手柄，建议横屏游玩。</p>
+      </details>
+      <details>
+        <summary>文件会被上传或保存吗？</summary>
+        <p>不会上传。ROM 和 BIOS 都通过浏览器 File API 在本地读取，直接交给浏览器里的模拟器内核；刷新或点击清空后即释放。游戏存档保存在本机浏览器的 IndexedDB 中，按 ROM 文件名区分。</p>
+      </details>
+      <details>
+        <summary>为什么有的游戏启动慢或卡顿？</summary>
+        <p>浏览器里运行街机内核需要 WebGL2 和一定 CPU 性能。启动时内核首次加载需要几秒；运行卡顿可以关闭其他标签页、开启浏览器硬件加速，或换 MAME 2003-Plus 内核再试。</p>
+      </details>
+      <details>
+        <summary>支持哪些设备和浏览器？</summary>
+        <p>推荐使用新版 Chrome、Edge、Firefox 或 Safari（桌面与手机均可），设备需要支持 WebGL2。手机端在大屏幕上内嵌窗口操作不方便时，建议横屏使用。</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-wrap">
+    <p>本站仅提供开源模拟器 EmulatorJS（GPL-3.0）的加载界面与运行内核，不包含、不提供、不分发任何游戏 ROM。请仅使用你合法持有的 ROM 文件，商业游戏的版权归其各自权利人所有。</p>
+    <div class="footer-links">
+      <a href="./emulatorjs/LICENSE.txt" target="_blank" rel="noopener">EmulatorJS 许可证</a>
+      <a href="#top">回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<input type="file" id="romInput" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+<input type="file" id="biosInput" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var state = {
+    rom: null,
+    romUrl: '',
+    bios: null,
+    biosUrl: '',
+    core: 'arcade',
+    running: false,
+    started: false,
+    loadingTimer: null
+  };
+  var CORE_LABEL = { arcade: 'FBNeo', mame: 'MAME 2003-Plus' };
+  var MAX_SIZE = 512 * 1024 * 1024;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var romInput = $('romInput');
+  var biosInput = $('biosInput');
+  var emptyStage = $('emptyStage');
+  var stage = $('stage');
+  var frame = $('playerFrame');
+  var pickBtn = $('pickBtn');
+  var stageLaunchBtn = $('stageLaunchBtn');
+  var dropNote = $('dropNote');
+  var changeRomBtn = $('changeRomBtn');
+  var changeBiosBtn = $('changeBiosBtn');
+  var clearBiosBtn = $('clearBiosBtn');
+  var launchBtn = $('launchBtn');
+  var fullscreenBtn = $('fullscreenBtn');
+  var resetBtn = $('resetBtn');
+  var statusDot = $('statusDot');
+  var statusText = $('statusText');
+  var romName = $('romName');
+  var romSize = $('romSize');
+  var fileBox = $('fileBox');
+  var biosLine = $('biosLine');
+  var biosName = $('biosName');
+  var dropTitle = $('dropTitle');
+  var dropSub = $('dropSub');
+  var toastEl = $('toast');
+  var toastTimer = null;
+
+  function toast(msg, ok) {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (ok ? ' ok' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = 'toast'; }, 4200);
+  }
+  function fmtSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(bytes >= 1024 * 1024 * 100 ? 0 : 1) + ' MB';
+    if (bytes >= 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return bytes + ' B';
+  }
+  function setStatus(text, cls) {
+    statusText.textContent = text;
+    statusDot.className = 'live-dot' + (cls ? ' ' + cls : '');
+  }
+  function updateUI() {
+    var hasRom = !!state.rom;
+    fileBox.classList.toggle('has-file', hasRom);
+    romName.textContent = hasRom ? state.rom.name : '尚未选择';
+    romSize.textContent = hasRom ? fmtSize(state.rom.size) + ' · 本地读取' : '请选择街机 ROM 压缩包';
+    fileBox.title = hasRom ? state.rom.name : '';
+    biosLine.classList.toggle('has-file', !!state.bios);
+    biosName.textContent = state.bios ? state.bios.name : '未添加 BIOS';
+    clearBiosBtn.hidden = !state.bios;
+    changeBiosBtn.textContent = state.bios ? '更换 BIOS' : '选择 BIOS';
+
+    dropTitle.textContent = hasRom ? state.rom.name : '拖入街机 ROM（.zip）';
+    dropSub.textContent = hasRom ? fmtSize(state.rom.size) + ' · 已在本机就绪，选择内核后启动' : '或点击这里选择文件 · 文件不离开这台设备';
+    stageLaunchBtn.hidden = !hasRom;
+    stageLaunchBtn.textContent = (state.running && !state.started) ? '正在启动…' : '用 ' + CORE_LABEL[state.core] + ' 启动游戏';
+    stageLaunchBtn.disabled = state.running && !state.started;
+    pickBtn.textContent = hasRom ? '更换 ROM' : '选择 ROM 文件';
+    pickBtn.classList.toggle('is-secondary', hasRom);
+    dropNote.textContent = hasRom ? '文件不会上传 · 点上方按钮启动 · 可在右侧切换内核或添加 BIOS' : '支持 FBNeo / MAME 2003-Plus 街机 ROM 集 · 保持原文件名 · 不要解压';
+    stage.classList.toggle('playing', state.running);
+
+    launchBtn.disabled = !hasRom;
+    if (!hasRom) {
+      launchBtn.textContent = '选择 ROM 后启动';
+    } else if (state.running) {
+      launchBtn.textContent = state.started ? '用 ' + CORE_LABEL[state.core] + ' 重新启动' : '正在启动…';
+    } else {
+      launchBtn.textContent = '用 ' + CORE_LABEL[state.core] + ' 启动游戏';
+    }
+    resetBtn.disabled = !hasRom && !state.running;
+    fullscreenBtn.disabled = !state.running;
+  }
+  function ensureWebGL2() {
+    try {
+      var c = document.createElement('canvas');
+      return !!c.getContext('webgl2');
+    } catch (e) { return false; }
+  }
+  function pickRom() { romInput.click(); }
+  function setRom(file) {
+    if (!file) return;
+    if (!/\.zip$/i.test(file.name)) {
+      toast('只支持 .zip 街机 ROM 压缩包，请不要解压或使用其他格式');
+      return;
+    }
+    if (!file.size) { toast('这个文件是空的'); return; }
+    if (file.size > MAX_SIZE) { toast('文件超过 512 MB，浏览器内运行可能内存不足'); return; }
+    if (state.romUrl) URL.revokeObjectURL(state.romUrl);
+    state.rom = file;
+    state.romUrl = URL.createObjectURL(file);
+    romInput.value = '';
+    updateUI();
+  }
+  function setBios(file) {
+    if (!file) return;
+    if (!/\.zip$/i.test(file.name)) {
+      toast('BIOS 文件也请使用 .zip 压缩包');
+      return;
+    }
+    if (!file.size) { toast('这个 BIOS 文件是空的'); return; }
+    if (state.biosUrl) URL.revokeObjectURL(state.biosUrl);
+    state.bios = file;
+    state.biosUrl = URL.createObjectURL(file);
+    biosInput.value = '';
+    updateUI();
+    toast('已添加 BIOS：' + file.name, true);
+  }
+  function clearBios() {
+    if (state.biosUrl) URL.revokeObjectURL(state.biosUrl);
+    state.bios = null;
+    state.biosUrl = '';
+    biosInput.value = '';
+    updateUI();
+  }
+  function resetAll() {
+    clearTimeout(state.loadingTimer);
+    state.running = false;
+    state.started = false;
+    state.rom = null;
+    state.bios = null;
+    if (state.romUrl) URL.revokeObjectURL(state.romUrl);
+    if (state.biosUrl) URL.revokeObjectURL(state.biosUrl);
+    state.romUrl = '';
+    state.biosUrl = '';
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    emptyStage.hidden = false;
+    romInput.value = '';
+    biosInput.value = '';
+    if (document.fullscreenElement === stage) {
+      try { document.exitFullscreen(); } catch (e) {}
+    }
+    setStatus('等待 ROM', '');
+    updateUI();
+  }
+  function launch() {
+    if (!state.rom) { pickRom(); return; }
+    if (!ensureWebGL2()) {
+      toast('当前浏览器不支持 WebGL2，无法启动模拟器。请换新版 Chrome / Edge / Firefox 或开启硬件加速。');
+      return;
+    }
+    clearTimeout(state.loadingTimer);
+    state.running = true;
+    state.started = false;
+    var params = new URLSearchParams();
+    params.set('blob', state.romUrl);
+    params.set('file', state.rom.name);
+    params.set('core', state.core);
+    if (state.bios && state.biosUrl) {
+      params.set('bios', state.biosUrl);
+      params.set('biosfile', state.bios.name);
+    }
+    params.set('t', String(Date.now()));
+    emptyStage.hidden = true;
+    frame.hidden = false;
+    frame.src = './player.html?' + params.toString();
+    setStatus('正在启动 ' + CORE_LABEL[state.core] + ' · ' + state.rom.name, 'loading');
+    updateUI();
+    state.loadingTimer = setTimeout(function () {
+      if (state.running && !state.started) {
+        setStatus('仍在加载 ' + CORE_LABEL[state.core] + '，首次启动请稍候…', 'loading');
+      }
+    }, 14000);
+    setTimeout(function () {
+      if (state.running) {
+        try { frame.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }, 80);
+  }
+  function pickCore(core) {
+    if (!CORE_LABEL[core] || state.core === core) return;
+    state.core = core;
+    var cards = document.querySelectorAll('.core-card');
+    for (var i = 0; i < cards.length; i++) {
+      var on = cards[i].getAttribute('data-core') === core;
+      cards[i].classList.toggle('is-active', on);
+      cards[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    updateUI();
+  }
+
+  pickBtn.addEventListener('click', function (e) { e.stopPropagation(); pickRom(); });
+  stageLaunchBtn.addEventListener('click', function (e) { e.stopPropagation(); launch(); });
+  changeRomBtn.addEventListener('click', pickRom);
+  emptyStage.addEventListener('click', function (e) {
+    if (e.target.closest('button')) return;
+    pickRom();
+  });
+  emptyStage.addEventListener('keydown', function (e) {
+    if (e.target !== emptyStage) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (state.rom) launch(); else pickRom(); }
+  });
+  romInput.addEventListener('change', function () { setRom(romInput.files && romInput.files[0]); });
+  biosInput.addEventListener('change', function () { setBios(biosInput.files && biosInput.files[0]); });
+  changeBiosBtn.addEventListener('click', function () { biosInput.click(); });
+  clearBiosBtn.addEventListener('click', clearBios);
+  launchBtn.addEventListener('click', launch);
+  resetBtn.addEventListener('click', resetAll);
+  fullscreenBtn.addEventListener('click', function () {
+    if (!state.running) return;
+    try {
+      if (stage.requestFullscreen) stage.requestFullscreen();
+      else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+    } catch (e) { toast('当前浏览器未允许进入全屏'); }
+  });
+
+  var coreCards = document.querySelectorAll('.core-card');
+  for (var i = 0; i < coreCards.length; i++) {
+    coreCards[i].addEventListener('click', function () {
+      pickCore(this.getAttribute('data-core'));
+    });
+  }
+
+  // 拖拽 ROM 到播放区或右侧文件框
+  var dragTargets = [stage, fileBox];
+  function stop(e) { e.preventDefault(); e.stopPropagation(); }
+  dragTargets.forEach(function (target) {
+    target.addEventListener('dragenter', function (e) { stop(e); if (!state.running) stage.classList.add('is-dragging'); });
+    target.addEventListener('dragover', function (e) { stop(e); if (!state.running) stage.classList.add('is-dragging'); });
+    target.addEventListener('dragleave', function (e) { stop(e); if (!target.contains(e.relatedTarget)) stage.classList.remove('is-dragging'); });
+    target.addEventListener('drop', function (e) {
+      stop(e);
+      stage.classList.remove('is-dragging');
+      if (state.running) { toast('正在运行中，请先点击清空再更换 ROM'); return; }
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) setRom(f);
+    });
+  });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) return;
+    var d = e.data || {};
+    if (d.source !== 'lingling-player') return;
+    if (d.type === 'start') {
+      state.started = true;
+      clearTimeout(state.loadingTimer);
+      setStatus('已启动 · ' + CORE_LABEL[state.core] + (state.bios ? ' · 已加载 BIOS' : ''), 'running');
+      updateUI();
+    } else if (d.type === 'error') {
+      state.started = false;
+      setStatus('启动失败：' + (d.message || '请检查 ROM 文件'), 'error');
+      updateUI();
+      toast(d.message || '启动失败');
+    }
+  });
+
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement && frame.hidden === false) {
+      try { frame.focus({ preventScroll: true }); } catch (e) {}
+    }
+  });
+
+  updateUI();
+})();
+</script>
 </body>
 </html>

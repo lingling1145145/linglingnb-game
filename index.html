@@ -2,9 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2366f08a'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='900' text-anchor='middle' fill='%2304101c'%3EL%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>LINGLING ARCADE · 真 3D 游戏 & 多人联机</title>
-<meta name="description" content="站内直接玩 Minecraft 1.8.8 网页版，另有 Krunker、Shell Shockers、Smash Karts、Metacube 等 3D 多人游戏。">
+<title>LINGLING ARCADE · 真 3D 联机 + 街机厅</title>
+<meta name="description" content="站内直接玩 Minecraft 1.8.8 网页版、Krunker、Shell Shockers、Smash Karts 等 3D 联机游戏；街机厅自托管 EmulatorJS，支持 FBNeo / MAME 街机与 FC、GBA、SFC、MD 等 7 套内核。">
 <style>
   :root {
     --bg: #050a12;
@@ -442,6 +443,26 @@
 
   .wide-card:hover .wide-media img { transform: scale(1.025); }
 
+  .wide-card.arcade-card {
+    border-color: rgba(67, 231, 255, .3);
+    background:
+      radial-gradient(ellipse 60% 100% at 100% 100%, rgba(67, 231, 255, .14), transparent 65%),
+      radial-gradient(ellipse 50% 90% at 0% 0%, rgba(154, 123, 255, .1), transparent 70%),
+      var(--panel);
+  }
+  .wide-card.arcade-card:hover {
+    border-color: rgba(67, 231, 255, .58);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .52), 0 0 0 1px rgba(67, 231, 255, .16);
+  }
+  .wide-card.arcade-card .media-badge {
+    color: #c5f6ff;
+    border-color: rgba(67, 231, 255, .5);
+    background: rgba(4, 12, 22, .82);
+  }
+  .wide-card.arcade-card .wide-cta { color: #74edff; }
+
+  .wide-card.arcade-card + .wide-card { margin-top: 0; }
+
   .media-badge {
     position: absolute;
     top: 16px;
@@ -753,6 +774,7 @@
       <div class="nav-links">
         <a href="#play">3D 主推</a>
         <a href="#library">3D 游戏库</a>
+        <a href="./arcade/">街机厅</a>
         <a href="#howto">操作说明</a>
         <a class="nav-cta" href="./eaglercraft/">进入 Minecraft →</a>
       </div>
@@ -773,6 +795,7 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="./eaglercraft/">进入 3D 世界（Minecraft）<span>→</span></a>
+          <a class="btn btn-ghost" href="./arcade/">进入街机厅（4 款开源游戏）<span>→</span></a>
           <a class="btn btn-ghost" href="#library">看更多 3D 联机 ↓</a>
         </div>
         <div class="hero-stats">
@@ -780,6 +803,7 @@
           <span class="stat-pill"><b>单人 / 多人</b> 服务器</span>
           <span class="stat-pill"><b>触屏自动适配</b></span>
           <span class="stat-pill"><b>站内直接运行</b></span>
+          <span class="stat-pill"><b>新上线</b> 街机模拟器</span>
         </div>
         <p class="source-note">客户端为 EaglercraftX 1.8.8（WASM-GC）官方离线版，文件直接托管在本站；首次打开需加载 15–30 秒。不是自制，也不是文字卡片。</p>
       </div>
@@ -811,6 +835,20 @@
         <h2>更多 3D 联机游戏，全部现成。</h2>
         <p class="sec-desc">真正的 3D 场景、角色 / 枪械 / 车辆模型和实时多人。下面这些直接采用官方现成版本，不在站内做任何文字化阉割。</p>
       </div>
+
+      <a class="wide-card arcade-card" href="./arcade/">
+        <div class="wide-media">
+          <img src="./assets/arcade-games.jpg" alt="街机厅实机画面拼图：RoboRun、Coco Battle Royale II、Google Dino Advance、Battle 4Tris">
+          <span class="media-badge">新上线 · 街机厅</span>
+        </div>
+        <div class="wide-body">
+          <span class="kicker">New · 街机厅 ARCADE</span>
+          <h3>街机厅 · 7 套内核 + 4 款开源游戏</h3>
+          <p>把现成的开源模拟器 EmulatorJS 自托管到站内：支持 FBNeo / MAME 2003-Plus 街机、FC/NES、GBA、GB/GBC、SFC、世嘉 MD。自带 4 款真实可玩的开源 ROM，点开就玩；也支持拖入你自己的 ROM 文件，本地读取不上传，手机自动出现虚拟手柄。</p>
+          <div class="chips"><span>FBNeo / MAME</span><span>4 款开源 ROM</span><span>本地 ROM 载入</span><span>手机虚拟手柄</span></div>
+          <span class="wide-cta">进入街机厅 →</span>
+        </div>
+      </a>
 
       <a class="wide-card" href="./eaglercraft/">
         <div class="wide-media">
@@ -920,7 +958,10 @@
 
         <div class="tip-line">
           <span>外链游戏直接跳官方站点；如果网络波动打不开，优先玩站内托管的 Minecraft 网页版。</span>
-          <a class="text-link" href="./eaglercraft/">现在进入 Minecraft 网页版 →</a>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;">
+            <a class="text-link" href="./eaglercraft/">现在进入 Minecraft 网页版 →</a>
+            <a class="text-link" href="./arcade/">或去街机厅玩开源街机 →</a>
+          </div>
         </div>
       </div>
     </section>
@@ -943,7 +984,8 @@
   <div class="wrap">
     <div class="footer-box">
       <div class="footer-brand">LINGLING ARCADE</div>
-      <div>主推站内托管的 3D 网页版 Minecraft，其余 3D 游戏直接跳转官方现成站点。</div>
+      <div>主推站内托管的 3D 网页版 Minecraft 与街机厅 EmulatorJS；其余 3D 游戏直接跳转官方现成站点。</div>
+      <div>街机厅：自托管 EmulatorJS（GPL-3.0），内置 4 款 GPL / MIT 开源 ROM，支持本地 ROM 载入（不上传）· <a href="./arcade/">进入街机厅</a> · <a href="./arcade/LICENSES.md">许可证与出处</a></div>
       <div>Minecraft 网页版客户端：EaglercraftX 1.8.8（WASM-GC）by lax1dude · <a href="./eaglercraft/README.txt">版本说明</a> · <a href="https://eaglercraft.com/downloads" target="_blank" rel="noreferrer">官方下载页</a></div>
       <div>其他游戏版权归各自作者所有；旧内容：<a href="./sorcerers/">Sorcerers（GPL-3.0）</a> · <a href="./mini-games/LICENSE">Mini Browser Games（MIT）</a></div>
     </div>

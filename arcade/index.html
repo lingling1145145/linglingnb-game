@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2343e7ff'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='900' text-anchor='middle' fill='%2304101c'%3EL%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>街机厅 ARCADE · LINGLING ARCADE</title>
+<meta name="description" content="站内自托管 EmulatorJS 街机模拟器：支持 FBNeo / MAME 2003-Plus 街机、FC/NES、GBA、GB/GBC、SFC、世嘉 MD；内置 4 款开源可玩 ROM，也支持在浏览器本地载入自己的 ROM 文件。">
+<style>
+  :root{
+    --bg:#04070f;
+    --panel:rgba(12,20,37,.78);
+    --panel2:rgba(17,28,50,.72);
+    --line:rgba(130,170,255,.16);
+    --line2:rgba(130,170,255,.26);
+    --text:#f2f6ff;
+    --muted:#91a6c8;
+    --cyan:#43e7ff;
+    --violet:#9c7bff;
+    --pink:#ff57b3;
+    --green:#61ffb0;
+    --yellow:#ffd166;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    background:
+      radial-gradient(900px 600px at 12% -8%, rgba(67,231,255,.16), transparent 62%),
+      radial-gradient(900px 700px at 88% 4%, rgba(156,123,255,.17), transparent 62%),
+      radial-gradient(700px 500px at 50% 100%, rgba(255,87,179,.08), transparent 70%),
+      linear-gradient(180deg,#060a15 0%,#04070f 55%,#060a14 100%);
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    opacity:.32;
+    background-image:
+      linear-gradient(rgba(120,160,255,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,160,255,.07) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 72%);
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1180px,calc(100% - 40px));margin:0 auto}
+
+  /* HEADER */
+  header.site-head{
+    position:sticky;top:0;z-index:60;
+    background:rgba(5,9,18,.72);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    border-bottom:1px solid rgba(130,170,255,.12);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:66px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;font-size:15px;white-space:nowrap}
+  .brand-mark{
+    width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));
+    color:#04101c;font-weight:900;box-shadow:0 0 26px rgba(67,231,255,.35);
+  }
+  .brand i{font-style:normal;color:var(--cyan)}
+  .nav-links{display:flex;align-items:center;gap:22px;font-size:14px;color:#c8d7f0}
+  .nav-links a{white-space:nowrap;transition:color .2s}
+  .nav-links a:hover{color:var(--cyan)}
+  .nav-cta{
+    padding:8px 14px;border-radius:999px;border:1px solid rgba(67,231,255,.35);
+    background:rgba(67,231,255,.08);color:#dffaff !important;font-weight:700;
+  }
+
+  /* HERO */
+  .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:42px;align-items:center;padding:62px 0 46px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.09em;
+    color:#bfe9ff;border:1px solid rgba(67,231,255,.28);background:rgba(67,231,255,.07);
+    padding:6px 13px;border-radius:999px;margin-bottom:18px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  h1{font-size:clamp(32px,4.8vw,58px);line-height:1.14;margin:0 0 18px;letter-spacing:-.02em;font-weight:850}
+  .grad{background:linear-gradient(95deg,var(--cyan),#9fe9ff 35%,var(--violet) 72%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-copy p{color:#b8c8e4;font-size:15.5px;margin:0 0 24px;max-width:660px}
+  .hero-copy p strong{color:#fff}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:46px;padding:0 20px;border-radius:14px;font-weight:800;font-size:14.5px;
+    border:1px solid transparent;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s,background .18s;
+    white-space:nowrap;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--cyan),#63b6ff 55%,var(--violet));
+    color:#03101d;box-shadow:0 12px 34px rgba(67,231,255,.22);
+  }
+  .btn-primary:hover{box-shadow:0 16px 40px rgba(67,231,255,.34)}
+  .btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:#eaf4ff}
+  .btn-ghost:hover{border-color:rgba(67,231,255,.5);background:rgba(67,231,255,.08)}
+  .btn.sm{min-height:40px;padding:0 16px;font-size:13.5px;border-radius:12px}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:9px}
+  .pill{
+    font-size:12.5px;color:#a9bdda;border:1px solid var(--line);background:rgba(11,19,36,.6);
+    padding:7px 11px;border-radius:11px;line-height:1.35;
+  }
+  .pill b{color:#eaf6ff;margin-right:6px}
+
+  /* CABINET ART */
+  .hero-visual{position:relative;height:390px;display:flex;align-items:center;justify-content:center}
+  .cab-glow{position:absolute;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,rgba(67,231,255,.3),rgba(156,123,255,.13) 48%,transparent 70%);filter:blur(8px)}
+  .cabinet{
+    position:relative;width:250px;padding:12px 14px 16px;border-radius:22px 22px 14px 14px;
+    background:linear-gradient(160deg,rgba(26,40,72,.96),rgba(8,13,26,.98));
+    border:1px solid rgba(130,180,255,.26);
+    box-shadow:0 28px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),0 0 50px rgba(67,231,255,.1);
+    transform:rotate(-2.5deg);
+  }
+  .marquee{
+    text-align:center;border-radius:10px;padding:7px 8px 8px;margin-bottom:11px;
+    background:linear-gradient(135deg,rgba(67,231,255,.18),rgba(255,87,179,.16));
+    border:1px solid rgba(67,231,255,.28);
+    font-size:10px;letter-spacing:.3em;color:#bfe9ff;
+  }
+  .marquee b{display:block;font-size:20px;letter-spacing:.16em;line-height:1.1;color:#fff;text-shadow:0 0 18px rgba(67,231,255,.8)}
+  .cab-screen{
+    position:relative;height:176px;border-radius:10px;overflow:hidden;padding:18px 14px;
+    background:
+      radial-gradient(240px 140px at 50% 0%,rgba(67,231,255,.28),transparent 70%),
+      linear-gradient(180deg,#071225,#040812);
+    border:2px solid #1a2a48;box-shadow:inset 0 0 28px rgba(0,0,0,.8);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+  }
+  .cab-screen::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 1px,transparent 1px 4px);
+  }
+  .cab-title{
+    font-weight:900;font-size:23px;letter-spacing:.09em;color:#eaffff;
+    text-shadow:0 0 14px var(--cyan),0 0 34px rgba(67,231,255,.55);
+    animation:blink 1.5s steps(2,end) infinite;
+  }
+  @keyframes blink{50%{opacity:.4}}
+  .cab-sub{font-size:10.5px;color:#96b0d6;line-height:1.55;max-width:190px}
+  .cab-bars{display:flex;gap:5px;align-items:flex-end;height:26px;margin-top:4px}
+  .cab-bars span{width:8px;background:linear-gradient(180deg,var(--pink),var(--violet));border-radius:2px;opacity:.85}
+  .cab-deck{
+    margin-top:12px;height:46px;border-radius:10px;border:1px solid rgba(130,180,255,.14);
+    background:linear-gradient(180deg,rgba(8,13,25,.95),rgba(19,29,52,.85));
+    display:flex;align-items:center;justify-content:center;gap:12px;
+  }
+  .cab-stick{width:7px;height:26px;border-radius:5px;background:#d7e6ff;position:relative;box-shadow:0 0 8px rgba(255,255,255,.3)}
+  .cab-stick::before{content:"";position:absolute;left:-7px;top:-8px;width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8bbd,#d81b72);box-shadow:0 0 14px rgba(255,87,179,.5)}
+  .cab-btn{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 0 12px currentColor}
+  .cab-btn.red{background:#ff5d7a;color:#ff5d7a}
+  .cab-btn.cyan{background:#4fe8ff;color:#4fe8ff}
+  .cab-btn.yellow{background:#ffd166;color:#ffd166}
+  .float-chip{
+    position:absolute;display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-radius:12px;
+    background:rgba(10,18,34,.86);border:1px solid rgba(130,180,255,.24);
+    backdrop-filter:blur(10px);box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:11px;color:#9eb5d6;
+  }
+  .float-chip b{font-size:12.5px;color:#ecf7ff}
+  .chip1{top:24px;left:0}
+  .chip2{bottom:34px;left:8px}
+  .chip3{top:74px;right:0}
+
+  /* SECTION HEAD */
+  section{padding:30px 0}
+  section[id]{scroll-margin-top:82px}
+  .sec-head{margin-bottom:22px;max-width:800px}
+  .kicker{display:block;font-size:12px;letter-spacing:.13em;color:var(--cyan);font-weight:700;margin-bottom:8px;text-transform:uppercase}
+  .sec-head h2{font-size:clamp(24px,3.2vw,36px);line-height:1.2;margin:0 0 10px;letter-spacing:-.015em}
+  .sec-desc,.sec-head p{margin:0;color:var(--muted);font-size:14.5px}
+
+  /* STAGE */
+  .stage-section{padding-top:10px}
+  .stage-shell{
+    border-radius:26px;overflow:hidden;border:1px solid rgba(130,175,255,.24);
+    background:linear-gradient(180deg,rgba(15,25,45,.92),rgba(7,12,24,.96));
+    box-shadow:0 26px 70px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.02) inset;
+  }
+  .stage-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .now{display:flex;align-items:center;gap:10px;min-width:0}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);flex:none;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.45;transform:scale(.85)}}
+  .now-text{display:flex;flex-direction:column;min-width:0}
+  .now-text strong{font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+  .now-text span{font-size:11.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+  .stage-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mini-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    height:34px;padding:0 12px;border-radius:10px;font-size:12.5px;font-weight:700;
+    border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#dce9ff;
+    cursor:pointer;transition:border-color .2s,background .2s;white-space:nowrap;
+  }
+  .mini-btn:hover{border-color:rgba(67,231,255,.52);background:rgba(67,231,255,.09);color:#fff}
+  .screen-wrap{position:relative;width:100%;aspect-ratio:16/10;background:#000;overflow:hidden}
+  .screen-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#05070f}
+  .screen-loading{
+    position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:radial-gradient(circle at 50% 38%,#11203f 0,#05070f 68%);
+    color:#cfe4ff;font-size:13px;transition:opacity .35s;pointer-events:none;
+  }
+  .screen-loading.hide{opacity:0}
+  .spinner{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.14);border-top-color:var(--cyan);animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .screen-wrap:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;background:#000}
+  .screen-wrap:fullscreen iframe{width:100%;height:100%}
+  .stage-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .control-hint{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#b7c9e4;line-height:1.5;min-width:0}
+  .hint-label{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#06111d;background:linear-gradient(135deg,var(--cyan),#7ec8ff);padding:2px 7px;border-radius:6px;margin-top:1px}
+  .stage-tags{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+  .stage-tags span{font-size:11px;color:#a9bedc;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:3px 8px;border-radius:7px;white-space:nowrap}
+  .stage-tip{margin:12px 2px 0;font-size:12.5px;color:#7f95b8;line-height:1.65}
+
+  /* LIBRARY */
+  .filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .filter{
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(12,21,39,.66);
+    color:#b9cbe6;font-size:13px;font-weight:650;cursor:pointer;transition:all .2s;
+  }
+  .filter:hover{border-color:rgba(67,231,255,.45);color:#fff}
+  .filter.active{background:linear-gradient(135deg,rgba(67,231,255,.2),rgba(156,123,255,.18));border-color:rgba(67,231,255,.55);color:#fff;box-shadow:0 0 22px rgba(67,231,255,.12)}
+  .game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .game-card{
+    position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;
+    border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,24,44,.86),rgba(8,14,27,.92));
+    cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s;
+    text-align:left;padding:0;min-width:0;
+  }
+  .game-card:hover{transform:translateY(-4px);border-color:rgba(67,231,255,.46);box-shadow:0 20px 42px rgba(0,0,0,.42),0 0 28px rgba(67,231,255,.08)}
+  .game-card.active{border-color:rgba(67,231,255,.82);box-shadow:0 0 0 1px rgba(67,231,255,.35),0 18px 42px rgba(0,0,0,.44),0 0 34px rgba(67,231,255,.16)}
+  .game-card.active::after{content:"正在玩";position:absolute;top:10px;right:10px;z-index:2;background:linear-gradient(135deg,var(--cyan),#65b8ff);color:#03111f;font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .game-card[hidden]{display:none}
+  .card-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:#081020;border-bottom:1px solid var(--line)}
+  .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+  .game-card:hover .card-media img{transform:scale(1.035)}
+  .media-badge{position:absolute;left:10px;bottom:10px;padding:3px 8px;border-radius:7px;background:rgba(4,9,18,.78);border:1px solid rgba(150,190,255,.22);font-size:10.5px;color:#d7e9ff;backdrop-filter:blur(8px)}
+  .play-fab{
+    position:absolute;right:12px;bottom:10px;width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#03111e;
+    font-size:13px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.4);
+  }
+  .arcade-media{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:18px;
+    background:
+      radial-gradient(280px 150px at 50% 0%,rgba(255,87,179,.24),transparent 70%),
+      linear-gradient(160deg,#111b34,#080d1b);
+  }
+  .arcade-media::before{
+    content:"";position:absolute;inset:0;opacity:.3;
+    background-image:linear-gradient(rgba(130,180,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(130,180,255,.16) 1px,transparent 1px);
+    background-size:24px 24px;
+    mask-image:linear-gradient(180deg,#000,transparent);
+    -webkit-mask-image:linear-gradient(180deg,#000,transparent);
+  }
+  .arcade-media .big{position:relative;font-size:30px;font-weight:900;letter-spacing:.05em;line-height:1.1;background:linear-gradient(110deg,var(--cyan),#fff 40%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(67,231,255,.28))}
+  .arcade-media .small{position:relative;font-size:11.5px;color:#a9c0e0;letter-spacing:.08em}
+  .arcade-media .coin{position:relative;font-size:11px;font-weight:800;color:#ffe8a8;border:1px dashed rgba(255,209,102,.5);padding:3px 10px;border-radius:999px;background:rgba(255,209,102,.07);margin-top:4px}
+  .card-body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .card-title-row h3{font-size:16px;line-height:1.35;margin:0;letter-spacing:-.005em}
+  .sys-chip{flex:none;font-size:10.5px;font-weight:750;color:#bfefff;background:rgba(67,231,255,.09);border:1px solid rgba(67,231,255,.26);padding:2px 7px;border-radius:6px;white-space:nowrap;margin-top:2px}
+  .card-body p{margin:0;font-size:12.8px;color:#9eb2d1;line-height:1.6;flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .chips span{font-size:10.8px;color:#a8bddc;background:rgba(255,255,255,.035);border:1px solid rgba(130,170,255,.13);padding:2px 7px;border-radius:6px;white-space:nowrap}
+  .card-cta{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:750;color:var(--cyan);margin-top:3px}
+  .card-cta .arrow{font-size:15px}
+
+  /* LOCAL ROM */
+  .local-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}
+  .drop-zone{
+    border:1.5px dashed rgba(120,180,255,.38);border-radius:20px;padding:30px 24px;min-height:210px;
+    background:radial-gradient(500px 200px at 50% 0%,rgba(67,231,255,.09),transparent 70%),rgba(12,21,39,.56);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+    cursor:pointer;transition:border-color .2s,background .2s,transform .2s;
+  }
+  .drop-zone:hover,.drop-zone.drag{border-color:var(--cyan);background:radial-gradient(500px 200px at 50% 0%,rgba(67,231,255,.16),transparent 70%),rgba(15,28,52,.72)}
+  .drop-zone.drag{transform:scale(1.008)}
+  .drop-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(67,231,255,.18),rgba(156,123,255,.18));border:1px solid rgba(67,231,255,.28)}
+  .drop-zone strong{font-size:17px}
+  .drop-zone span{font-size:12.8px;color:#9eb2d1;line-height:1.65;max-width:450px}
+  .drop-format{font-size:11px !important;color:#7f95b8 !important;margin-top:2px}
+  .local-panel{
+    border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,24,44,.82),rgba(8,14,27,.9));
+    padding:20px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:210px;
+  }
+  .local-empty{color:#8fa5c5;font-size:13.5px;line-height:1.7}
+  .local-empty b{color:#dcecff}
+  .file-row{display:flex;align-items:center;gap:11px;min-width:0}
+  .file-icon{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:900;letter-spacing:.04em;background:linear-gradient(135deg,rgba(67,231,255,.2),rgba(255,87,179,.18));border:1px solid rgba(67,231,255,.32);color:#dff8ff}
+  .file-row div{display:flex;flex-direction:column;min-width:0}
+  .file-row strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-row span{font-size:11.5px;color:#8fa5c5}
+  .select-label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#a9bddb;font-weight:650}
+  select{
+    width:100%;height:42px;border-radius:11px;padding:0 12px;background:#0c1528;color:#e8f3ff;
+    border:1px solid var(--line2);font:inherit;font-size:13.5px;outline:none;
+  }
+  select:focus{border-color:var(--cyan)}
+  .local-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .privacy{margin:0;font-size:11.5px;color:#7890b2;line-height:1.6}
+  .sys-table-wrap{margin-top:18px;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(10,17,32,.58)}
+  table.sys-table{width:100%;border-collapse:collapse;min-width:640px;font-size:12.5px}
+  .sys-table th,.sys-table td{padding:10px 14px;text-align:left;border-bottom:1px solid rgba(130,170,255,.1)}
+  .sys-table th{color:#9fb5d6;font-weight:700;font-size:11.5px;letter-spacing:.04em;background:rgba(255,255,255,.025);white-space:nowrap}
+  .sys-table td{color:#c9d8ee}
+  .sys-table tr:last-child td{border-bottom:0}
+  .sys-table td:first-child{color:#eaf5ff;font-weight:700;white-space:nowrap}
+  .legal-note{
+    margin-top:16px;padding:15px 17px;border-radius:15px;border:1px solid rgba(255,209,102,.22);
+    background:rgba(255,209,102,.045);font-size:12.5px;color:#b9c5d8;line-height:1.75;
+  }
+  .legal-note b{color:#ffe2a1}
+
+  /* HELP */
+  .help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .help-card{border:1px solid var(--line);border-radius:18px;background:rgba(11,19,35,.62);padding:18px}
+  .help-card h3{margin:0 0 8px;font-size:15px}
+  .help-card p,.help-card ul{margin:0;font-size:12.8px;color:#9eb2d1;line-height:1.7}
+  .help-card ul{padding-left:17px}
+  .help-card code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.8px;background:rgba(255,255,255,.06);border:1px solid rgba(130,170,255,.14);padding:1px 5px;border-radius:5px;color:#d8ecff}
+  .key-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(130,170,255,.12);font-size:12.5px;color:#a9bddb}
+  .key-row:last-child{border-bottom:0}
+  .key-row b{color:#eaf5ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.8px;font-weight:650}
+
+  /* FOOTER */
+  footer{margin-top:32px;border-top:1px solid rgba(130,170,255,.12);padding:26px 0 40px}
+  .footer-box{display:flex;flex-direction:column;gap:7px;color:#7f95b8;font-size:12.2px;line-height:1.7}
+  .footer-brand{font-weight:850;letter-spacing:.1em;color:#dfeeff;font-size:13px}
+  .footer-box a{color:#a9dcff;border-bottom:1px dotted rgba(169,220,255,.35)}
+  .footer-box a:hover{color:#fff}
+
+  @media (max-width:960px){
+    .hero{grid-template-columns:1fr;padding:42px 0 26px;gap:26px}
+    .hero-visual{height:350px;max-width:460px;margin:0 auto;width:100%}
+    .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .local-layout{grid-template-columns:1fr}
+    .help-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:700px){
+    .wrap{width:min(1180px,calc(100% - 28px))}
+    .nav{min-height:58px}
+    .brand{font-size:13px}
+    .brand-mark{width:28px;height:28px;border-radius:9px}
+    .nav-links{gap:12px;font-size:12.5px}
+    .nav-links a[href="#library"],.nav-links a[href="#local"],.nav-links a[href="#help"]{display:none}
+    .nav-cta{padding:7px 11px}
+    h1{font-size:33px}
+    .hero-copy p{font-size:14.5px}
+    .hero-visual{height:330px}
+    .cabinet{width:232px;transform:rotate(-1.5deg)}
+    .chip1{left:0;top:16px}.chip3{right:0;top:56px}.chip2{left:0;bottom:20px}
+    .float-chip{padding:7px 9px;font-size:10px}
+    .float-chip b{font-size:11px}
+    .stage-top{padding:10px 12px;gap:9px}
+    .now-text strong,.now-text span{max-width:58vw}
+    .stage-actions{width:100%;justify-content:flex-start}
+    .screen-wrap{aspect-ratio:auto;height:60vh;min-height:330px;max-height:560px}
+    .stage-bottom{padding:10px 12px}
+    .game-grid{grid-template-columns:1fr}
+    .filter-row{gap:6px}
+    .filter{padding:7px 11px;font-size:12px}
+    .drop-zone{padding:24px 16px;min-height:180px}
+    .local-panel{padding:16px;min-height:0}
+    .stage-tip{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">L</span>
+        <span>LINGLING <i>ARCADE</i></span>
+      </a>
+      <div class="nav-links">
+        <a href="#stage">街机厅</a>
+        <a href="#library">内置游戏</a>
+        <a href="#local">载入 ROM</a>
+        <a href="#help">操作说明</a>
+        <a class="nav-cta" href="../index.html">返回 3D 门户 ↗</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- HERO -->
+    <section class="hero" aria-label="街机厅介绍">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>现成开源模拟器 · 自托管在站内 · 不是文字小游戏</span>
+        <h1>把整座街机厅，<br><span class="grad">搬进这个域名。</span></h1>
+        <p>
+          站内直接运行现成的 <strong>EmulatorJS</strong>（RetroArch WASM 内核），支持 <strong>FBNeo / MAME 2003-Plus 街机</strong>、FC/NES、GBA、GB/GBC、SFC、世嘉 MD。
+          自带 4 款可合法再分发的完整开源 ROM，点开就玩；也能把你自己合法拥有的 ROM 拖进来，<strong>只在浏览器本地读取，不上传服务器</strong>。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#stage">立刻开玩 <span>↓</span></a>
+          <button class="btn btn-ghost" id="heroArcadeBtn" type="button">载入街机 ROM（ZIP）</button>
+        </div>
+        <div class="hero-stats">
+          <span class="pill"><b>7 套内核</b>FBNeo / MAME / FC / GBA / GB / SFC / MD</span>
+          <span class="pill"><b>4 款自带</b>开源 ROM 打开即玩</span>
+          <span class="pill"><b>本地 ROM</b>不上传 · 即选即玩</span>
+          <span class="pill"><b>手机触屏</b>自动虚拟手柄</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="cab-glow"></div>
+        <div class="cabinet">
+          <div class="marquee">LINGLING<b>ARCADE</b></div>
+          <div class="cab-screen">
+            <div class="cab-title">INSERT COIN</div>
+            <div class="cab-sub">EmulatorJS · FBNeo · MAME 2003-Plus<br>4 款开源 ROM 已就绪</div>
+            <div class="cab-bars">
+              <span style="height:35%"></span><span style="height:65%"></span><span style="height:45%"></span><span style="height:90%"></span><span style="height:60%"></span><span style="height:75%"></span>
+            </div>
+          </div>
+          <div class="cab-deck">
+            <span class="cab-stick"></span><span class="cab-btn red"></span><span class="cab-btn cyan"></span><span class="cab-btn yellow"></span>
+          </div>
+        </div>
+        <div class="float-chip chip1"><b>FBNeo</b><span>经典街机核心</span></div>
+        <div class="float-chip chip2"><b>MAME 2003-Plus</b><span>兼容 0.78+ ROM 集</span></div>
+        <div class="float-chip chip3"><b>Local ROM</b><span>仅本地读取</span></div>
+      </div>
+    </section>
+
+    <!-- PLAYER STAGE -->
+    <section id="stage" class="stage-section" aria-label="街机运行窗口">
+      <div class="stage-shell" id="stageShell">
+        <div class="stage-top">
+          <div class="now">
+            <span class="live-dot"></span>
+            <div class="now-text">
+              <strong id="nowTitle">Coco Battle Royale II</strong>
+              <span id="nowMeta">FC / NES · 1–4 人 · GPL-3.0 开源</span>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button class="mini-btn" id="reloadBtn" type="button" title="重新加载当前游戏">重载</button>
+            <button class="mini-btn" id="fullBtn" type="button" title="全屏游玩">全屏</button>
+            <a class="mini-btn" id="openBtn" href="./player.html?rom=coco" target="_blank" rel="noopener" title="在新窗口单独打开，手机更推荐">新窗口 ↗</a>
+          </div>
+        </div>
+        <div class="screen-wrap" id="screenWrap">
+          <iframe id="playerFrame" title="EmulatorJS 街机模拟器运行窗口" src="./player.html?rom=coco" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="eager"></iframe>
+          <div class="screen-loading" id="screenLoading"><div class="spinner"></div><span>正在装载街机内核…</span></div>
+        </div>
+        <div class="stage-bottom">
+          <div class="control-hint">
+            <span class="hint-label">操作</span>
+            <span id="nowControls">方向键移动 · Z 确认 / 攻击 · Enter 开始 · 手机自动显示虚拟按键</span>
+          </div>
+          <div class="stage-tags" id="nowTags"><span>FCEUmm</span><span>GPL-3.0</span><span>站内托管</span></div>
+        </div>
+      </div>
+      <p class="stage-tip">点一下游戏画面让它获得键盘焦点；手机建议横屏，或者点「新窗口 ↗」单独全屏玩。游戏内底部工具栏可暂停、存档 / 读档、全屏和修改按键。</p>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="library" aria-label="内置游戏库">
+      <div class="sec-head">
+        <span class="kicker">Built-in ROMs · 真实可玩</span>
+        <h2>现成开源游戏，打开就能玩。</h2>
+        <p class="sec-desc">4 款完整开源 ROM（GPL-3.0 / MIT），全部是实际能游玩的游戏而不是文字卡片；街机区使用 FBNeo / MAME 2003-Plus 内核，载入你自己的街机 ROM 包即可运行。</p>
+      </div>
+
+      <div class="filter-row" id="filterRow" role="tablist" aria-label="游戏分类">
+        <button class="filter active" type="button" data-filter="all">全部（6）</button>
+        <button class="filter" type="button" data-filter="arcade">街机 Arcade（2）</button>
+        <button class="filter" type="button" data-filter="nes">FC / NES（2）</button>
+        <button class="filter" type="button" data-filter="handheld">GBA · GB · SFC（1）</button>
+        <button class="filter" type="button" data-filter="sega">世嘉 MD（1）</button>
+      </div>
+
+      <div class="game-grid" id="gameGrid">
+
+        <article class="game-card active" data-category="nes" data-game="coco" tabindex="0" role="button" aria-label="游玩 Coco Battle Royale II">
+          <div class="card-media">
+            <img src="./thumbs/coco.jpg" alt="Coco Battle Royale II 实机画面：4 只彩色小鸡在竞技场乱斗">
+            <span class="media-badge">实机画面 · FC / NES</span>
+            <span class="play-fab">▶</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>Coco Battle Royale II</h3><span class="sys-chip">FC / NES</span></div>
+            <p>4 人同屏的 NES 开源乱斗游戏：开局选 1–4 人，控制彩色小鸡在场地上弹跳、冲撞和混战，适合单人或者拉朋友一起玩。</p>
+            <div class="chips"><span>1–4 人同屏</span><span>完整 ROM</span><span>GPL-3.0</span></div>
+            <div class="card-cta"><span>立即游玩</span><span class="arrow">→</span></div>
+          </div>
+        </article>
+
+        <article class="game-card" data-category="nes" data-game="roborun" tabindex="0" role="button" aria-label="游玩 RoboRun NES">
+          <div class="card-media">
+            <img src="./thumbs/roborun.jpg" alt="RoboRun NES 实机画面：小机器人在横版平台上跳跃">
+            <span class="media-badge">实机画面 · FC / NES</span>
+            <span class="play-fab">▶</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>RoboRun NES</h3><span class="sys-chip">FC / NES</span></div>
+            <p>完整横版平台跳跃游戏：小机器人收集金币和星星、躲避敌人，闯过多个关卡；站点已自动切换为游戏要求的 PAL 制式，打开即正常显示。</p>
+            <div class="chips"><span>平台跳跃</span><span>多关卡</span><span>GPL-3.0</span></div>
+            <div class="card-cta"><span>立即游玩</span><span class="arrow">→</span></div>
+          </div>
+        </article>
+
+        <article class="game-card" data-category="handheld" data-game="dino" tabindex="0" role="button" aria-label="游玩 Google Dino Advance">
+          <div class="card-media">
+            <img src="./thumbs/dino.jpg" alt="Google Dino Advance 实机画面：小恐龙在奔跑躲障碍">
+            <span class="media-badge">实机画面 · GBA</span>
+            <span class="play-fab">▶</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>Google Dino Advance</h3><span class="sys-chip">GBA</span></div>
+            <p>经典断网小恐龙的 GBA 版：按 Z 起跳、X 下蹲，躲开仙人掌和翼龙，越跑越快刷高分；短平快，手机也能随手玩一局。</p>
+            <div class="chips"><span>GBA</span><span>跑酷刷分</span><span>MIT</span></div>
+            <div class="card-cta"><span>立即游玩</span><span class="arrow">→</span></div>
+          </div>
+        </article>
+
+        <article class="game-card" data-category="sega" data-game="battle4tris" tabindex="0" role="button" aria-label="游玩 Battle 4Tris">
+          <div class="card-media">
+            <img src="./thumbs/battle4tris.jpg" alt="Battle 4Tris 实机画面：世嘉 MD 方块落入井中">
+            <span class="media-badge">实机画面 · 世嘉 MD</span>
+            <span class="play-fab">▶</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>Battle 4Tris</h3><span class="sys-chip">世嘉 MD</span></div>
+            <p>世嘉 MD 开源竞技俄罗斯方块：START 开 1 人刷分，A 键开 2 人对战，带垃圾行对抗；支持 1–2 人，显示最高分。</p>
+            <div class="chips"><span>1–2 人</span><span>方块对战</span><span>MIT</span></div>
+            <div class="card-cta"><span>立即游玩</span><span class="arrow">→</span></div>
+          </div>
+        </article>
+
+        <article class="game-card" data-category="arcade" data-arcade="arcade" tabindex="0" role="button" aria-label="载入街机 ROM 运行 FBNeo">
+          <div class="card-media arcade-media">
+            <span class="big">FBNeo</span>
+            <span class="small">ARCADE · CPS / NEO GEO</span>
+            <span class="coin">载入本地 .zip / .7z</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>FBNeo 街机核心</h3><span class="sys-chip">ARCADE</span></div>
+            <p>FinalBurn Neo 内核：支持 CPS1/2、Neo Geo 等常见街机 ROM 集。点击选择你合法拥有的街机 ROM 压缩包，文件只在浏览器本地运行，不会上传。</p>
+            <div class="chips"><span>FBNeo</span><span>街机 ROM ZIP</span><span>本地读取</span></div>
+            <div class="card-cta"><span>选择街机 ROM</span><span class="arrow">→</span></div>
+          </div>
+        </article>
+
+        <article class="game-card" data-category="arcade" data-arcade="mame" tabindex="0" role="button" aria-label="载入街机 ROM 运行 MAME 2003-Plus">
+          <div class="card-media arcade-media">
+            <span class="big">MAME</span>
+            <span class="small">2003-PLUS · 0.78+ ROMSET</span>
+            <span class="coin">载入本地 .zip / .7z</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row"><h3>MAME 2003-Plus</h3><span class="sys-chip">ARCADE</span></div>
+            <p>MAME 2003-Plus 内核：兼容 MAME 0.78+ 的 ROM 集，适合早期街机。点击选择本地 ROM ZIP；如果 FBNeo 不识别某个 ROM，可以换这个内核再试。</p>
+            <div class="chips"><span>MAME 2003-Plus</span><span>街机 ROM ZIP</span><span>本地读取</span></div>
+            <div class="card-cta"><span>选择街机 ROM</span><span class="arrow">→</span></div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- LOCAL ROM -->
+    <section id="local" aria-label="载入自己的 ROM">
+      <div class="sec-head">
+        <span class="kicker">Bring Your Own ROM · 本地载入</span>
+        <h2>把你的 ROM 拖进来，直接在浏览器里跑。</h2>
+        <p class="sec-desc">支持街机 ZIP / 7Z 压缩包与 FC、GBA、GB/GBC、SFC、世嘉 MD 的 ROM 文件；自动识别系统，也可以手动切换内核。文件只通过浏览器 File API 在本地读取，不会上传到任何服务器。</p>
+      </div>
+
+      <div class="local-layout">
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择或拖入本地 ROM 文件">
+          <div class="drop-icon">🎮</div>
+          <strong>把 ROM 拖到这里，或点击选择文件</strong>
+          <span>支持街机 <b>.zip / .7z</b>，以及 <b>.nes</b>、<b>.gba</b>、<b>.gb / .gbc</b>、<b>.sfc / .smc</b>、<b>.md / .gen / .bin</b>。</span>
+          <span class="drop-format">建议手机用「新窗口 ↗」打开后再操作；街机 ROM 需要与所选内核的 ROM 集版本匹配。</span>
+        </div>
+
+        <div class="local-panel">
+          <div id="localEmpty" class="local-empty">
+            <b>还没有选择 ROM 文件。</b><br>
+            左侧点击或拖入一个 ROM 后，这里会显示文件名、自动识别出的系统内核，以及「按该内核启动」按钮。也可以直接点上面任意一张「街机核心」卡片来选择 ZIP 包。
+          </div>
+          <div id="localInfo" hidden>
+            <div class="file-row">
+              <span class="file-icon">ROM</span>
+              <div>
+                <strong id="localName">—</strong>
+                <span id="localSize">—</span>
+              </div>
+            </div>
+            <label class="select-label" for="coreSelect" style="margin-top:12px;">
+              运行内核（自动识别，可手动切换）
+              <select id="coreSelect">
+                <option value="arcade">街机 · FBNeo</option>
+                <option value="mame">街机 · MAME 2003-Plus</option>
+                <option value="nes">FC / NES · FCEUmm</option>
+                <option value="gba">GBA · mGBA</option>
+                <option value="gb">GB / GBC · Gambatte</option>
+                <option value="snes">SFC / SNES · Snes9x</option>
+                <option value="segaMD">世嘉 MD · Genesis Plus GX</option>
+              </select>
+            </label>
+            <label class="select-label" id="regionWrap" for="regionSelect" style="margin-top:10px;" hidden>
+              NES 视频制式（部分 PAL / Dendy 游戏需要）
+              <select id="regionSelect">
+                <option value="">自动（NTSC）</option>
+                <option value="PAL">PAL</option>
+                <option value="Dendy">Dendy</option>
+              </select>
+            </label>
+            <div class="local-actions" style="margin-top:12px;">
+              <button class="btn btn-primary sm" id="launchLocal" type="button">按该内核启动</button>
+              <button class="mini-btn" id="clearLocal" type="button">清除文件</button>
+            </div>
+            <p class="privacy" style="margin-top:10px;">文件仅通过浏览器内存读取并交给模拟器运行，不会上传；刷新或关闭页面后即清除。</p>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" accept=".nes,.gba,.gb,.gbc,.sfc,.smc,.md,.gen,.smd,.bin,.zip,.7z" hidden>
+
+      <div class="sys-table-wrap">
+        <table class="sys-table">
+          <thead>
+            <tr><th>系统</th><th>站内内核</th><th>适合的 ROM 文件</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>街机 Arcade</td><td>FBNeo / MAME 2003-Plus</td><td>.zip（街机 ROM 集）</td><td>FBNeo 侧重 CPS / Neo Geo；MAME 2003-Plus 兼容 0.78+ ROM 集，两个内核可换着试</td></tr>
+            <tr><td>FC / NES</td><td>FCEUmm</td><td>.nes</td><td>内置 RoboRun 已自动适配 PAL；本地 PAL / Dendy 游戏可在上方手动选择制式</td></tr>
+            <tr><td>GBA</td><td>mGBA</td><td>.gba</td><td>画面 3:2，手机横屏玩更舒服</td></tr>
+            <tr><td>GB / GBC</td><td>Gambatte</td><td>.gb / .gbc</td><td>经典黑白 / 彩色掌机游戏</td></tr>
+            <tr><td>SFC / SNES</td><td>Snes9x</td><td>.sfc / .smc</td><td>16 位主机游戏</td></tr>
+            <tr><td>世嘉 MD</td><td>Genesis Plus GX</td><td>.md / .gen / .bin / .smd</td><td>也兼容部分 Master System / Game Gear ROM</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legal-note">
+        <b>版权说明：</b>站内自带的 4 款游戏均为作者以 GPL-3.0 / MIT 许可发布的开源 ROM，出处和许可证原文见 <a href="./LICENSES.md" style="color:#ffe2a1;border-bottom:1px dotted rgba(255,226,161,.5);">LICENSES.md</a>。拳皇、恐龙快打、三国战纪等商业街机 ROM 版权归原厂所有，本站<b>不打包、不分发</b>；「载入 ROM」只读取你浏览器本地的文件，请仅使用你合法拥有的 ROM 或可自由分发的 homebrew ROM。
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section id="help" aria-label="操作说明">
+      <div class="sec-head">
+        <span class="kicker">How to Play · 操作说明</span>
+        <h2>怎么玩、怎么改键、怎么存档。</h2>
+      </div>
+      <div class="help-grid">
+        <div class="help-card">
+          <h3>⌨️ 电脑按键</h3>
+          <div class="key-row"><span>方向移动</span><b>方向键 / WASD</b></div>
+          <div class="key-row"><span>主按键 A</span><b>Z</b></div>
+          <div class="key-row"><span>副按键 B</span><b>X</b></div>
+          <div class="key-row"><span>开始 / 暂停</span><b>Enter</b></div>
+          <div class="key-row"><span>选择 / 投币</span><b>V（街机为投币）</b></div>
+          <div class="key-row"><span>全屏</span><b>游戏菜单 → 进入全屏</b></div>
+          <p style="margin-top:8px;">先点一下游戏画面让它获得键盘焦点；不同游戏按键可能不同，可在游戏菜单「控制设置」里随时修改。</p>
+        </div>
+        <div class="help-card">
+          <h3>📱 手机怎么玩</h3>
+          <ul>
+            <li>触屏设备会自动显示虚拟方向键和按钮；建议横屏。</li>
+            <li>如果画面太小或没出现虚拟按键，点右上角「新窗口 ↗」单独打开，再在游戏内点全屏。</li>
+            <li>卡顿时在游戏菜单「设置」里关闭着色器或降低画质选项。</li>
+            <li>本地 ROM 文件只存在当前页面内存里，关闭页面后需要重新选择。</li>
+          </ul>
+        </div>
+        <div class="help-card">
+          <h3>💾 存档与载入 ROM</h3>
+          <ul>
+            <li>游戏底部工具栏支持 <b>暂停 / 保存状态 / 加载状态 / 导出存档文件</b>，可随时 SL。</li>
+            <li>街机 ROM 请选择与内核匹配的 <code>.zip</code> 压缩包，不要解压；FBNeo / MAME 2003-Plus 不识别时可以换另一个内核。</li>
+            <li>提示「Romset is unknown」通常表示该街机 ROM 不在当前内核的支持列表里，换内核或换匹配的 ROM 集。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-box">
+      <div class="footer-brand">LINGLING ARCADE · 街机厅</div>
+      <div>站内自托管 EmulatorJS 4.2.3（RetroArch WASM，GPL-3.0），支持街机、FC/NES、GBA、GB/GBC、SFC、世嘉 MD；游戏为现成开源 ROM 或本地文件读取。</div>
+      <div>内置 ROM：RoboRun NES（GPL-3.0）· Coco Battle Royale II（GPL-3.0）· Google Dino Advance（MIT）· Battle 4Tris / Free Retro Games（MIT）。<a href="./LICENSES.md">查看许可证与出处</a></div>
+      <div>EmulatorJS 项目：<a href="https://github.com/EmulatorJS/EmulatorJS" target="_blank" rel="noreferrer">github.com/EmulatorJS/EmulatorJS</a> · <a href="../index.html">返回 LINGLING ARCADE 3D 门户</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var GAMES = {
+    coco: {
+      rom: 'coco',
+      title: 'Coco Battle Royale II',
+      meta: 'FC / NES · 1–4 人 · GPL-3.0 开源',
+      controls: '方向键移动 · Z 确认 / 攻击 · Enter 开始 · 支持 1–4 人同屏',
+      tags: ['FCEUmm', 'GPL-3.0', '站内自带'],
+      src: './player.html?rom=coco'
+    },
+    roborun: {
+      rom: 'roborun',
+      title: 'RoboRun NES',
+      meta: 'FC / NES · 1 人 · PAL 制式 · GPL-3.0 开源',
+      controls: '方向键移动 / 跳跃 · Z 确认 · Enter 开始 · 已自动适配 PAL 制式',
+      tags: ['FCEUmm · PAL', 'GPL-3.0', '站内自带'],
+      src: './player.html?rom=roborun&region=PAL'
+    },
+    dino: {
+      rom: 'dino',
+      title: 'Google Dino Advance',
+      meta: 'GBA · 1 人 · MIT 开源',
+      controls: 'Z 跳跃 · X 下蹲 · Enter 开始 · 躲开仙人掌和翼龙刷分',
+      tags: ['mGBA', 'MIT', '站内自带'],
+      src: './player.html?rom=dino'
+    },
+    battle4tris: {
+      rom: 'battle4tris',
+      title: 'Battle 4Tris',
+      meta: '世嘉 MD · 1–2 人 · MIT 开源',
+      controls: '方向键移动 · Z 旋转 · X 硬降 · Enter 开始 · 2 人对战按 A',
+      tags: ['Genesis Plus GX', 'MIT', '站内自带'],
+      src: './player.html?rom=battle4tris'
+    }
+  };
+
+  var CORE_LABELS = {
+    arcade: '街机 · FBNeo',
+    mame: '街机 · MAME 2003-Plus',
+    nes: 'FC / NES · FCEUmm',
+    gba: 'GBA · mGBA',
+    gb: 'GB / GBC · Gambatte',
+    snes: 'SFC / SNES · Snes9x',
+    segaMD: '世嘉 MD · Genesis Plus GX'
+  };
+
+  var frame = document.getElementById('playerFrame');
+  var screenWrap = document.getElementById('screenWrap');
+  var screenLoading = document.getElementById('screenLoading');
+  var nowTitle = document.getElementById('nowTitle');
+  var nowMeta = document.getElementById('nowMeta');
+  var nowControls = document.getElementById('nowControls');
+  var nowTags = document.getElementById('nowTags');
+  var openBtn = document.getElementById('openBtn');
+  var reloadBtn = document.getElementById('reloadBtn');
+  var fullBtn = document.getElementById('fullBtn');
+  var fileInput = document.getElementById('fileInput');
+  var dropZone = document.getElementById('dropZone');
+  var localEmpty = document.getElementById('localEmpty');
+  var localInfo = document.getElementById('localInfo');
+  var localName = document.getElementById('localName');
+  var localSize = document.getElementById('localSize');
+  var coreSelect = document.getElementById('coreSelect');
+  var regionWrap = document.getElementById('regionWrap');
+  var regionSelect = document.getElementById('regionSelect');
+  var launchLocalBtn = document.getElementById('launchLocal');
+  var clearLocalBtn = document.getElementById('clearLocal');
+  var heroArcadeBtn = document.getElementById('heroArcadeBtn');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+
+  var state = {
+    src: './player.html?rom=coco',
+    title: 'Coco Battle Royale II',
+    localFile: null,
+    localBlobUrl: '',
+    pendingArcadeCore: null
+  };
+
+  function hideLoading() {
+    screenLoading.classList.add('hide');
+    setTimeout(function () { screenLoading.style.display = 'none'; }, 400);
+  }
+  function showLoading() {
+    screenLoading.style.display = '';
+    screenLoading.classList.remove('hide');
+  }
+
+  frame.addEventListener('load', function () {
+    // 模拟器自身还有一层加载动画，这里先收起外框遮罩
+    setTimeout(hideLoading, 250);
+  });
+
+  function setTags(tags) {
+    nowTags.innerHTML = '';
+    tags.forEach(function (t) {
+      var s = document.createElement('span');
+      s.textContent = t;
+      nowTags.appendChild(s);
+    });
+  }
+
+  function setPlayer(src, info) {
+    state.src = src;
+    state.title = info.title;
+    nowTitle.textContent = info.title;
+    nowMeta.textContent = info.meta;
+    nowControls.textContent = info.controls;
+    setTags(info.tags);
+    openBtn.href = src;
+    showLoading();
+    frame.src = src;
+  }
+
+  function setActiveCard(card) {
+    cards.forEach(function (c) { c.classList.toggle('active', c === card); });
+  }
+
+  function playBuiltin(id, card) {
+    var g = GAMES[id];
+    if (!g) return;
+    setActiveCard(card || null);
+    setPlayer(g.src, {
+      title: g.title,
+      meta: g.meta,
+      controls: g.controls,
+      tags: g.tags
+    });
+  }
+
+  cards.forEach(function (card) {
+    function activate() {
+      var game = card.getAttribute('data-game');
+      var arcade = card.getAttribute('data-arcade');
+      if (game) {
+        playBuiltin(game, card);
+      } else if (arcade) {
+        openArcadePicker(arcade);
+      }
+    }
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
+    });
+  });
+
+  filters.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var filter = btn.getAttribute('data-filter');
+      filters.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      cards.forEach(function (card) {
+        var show = filter === 'all' || card.getAttribute('data-category') === filter;
+        card.hidden = !show;
+      });
+    });
+  });
+
+  function openArcadePicker(core) {
+    state.pendingArcadeCore = core;
+    fileInput.value = '';
+    fileInput.setAttribute('accept', '.zip,.7z');
+    fileInput.click();
+  }
+
+  heroArcadeBtn.addEventListener('click', function () {
+    openArcadePicker('arcade');
+  });
+
+  reloadBtn.addEventListener('click', function () {
+    showLoading();
+    frame.src = 'about:blank';
+    setTimeout(function () { frame.src = state.src; }, 60);
+  });
+
+  fullBtn.addEventListener('click', function () {
+    var target = screenWrap;
+    if (target.requestFullscreen) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        target.requestFullscreen().catch(function () {
+          window.open(state.src, '_blank', 'noopener');
+        });
+      }
+    } else if (target.webkitRequestFullscreen) {
+      target.webkitRequestFullscreen();
+    } else {
+      window.open(state.src, '_blank', 'noopener');
+    }
+  });
+
+  dropZone.addEventListener('click', function () {
+    state.pendingArcadeCore = null;
+    fileInput.value = '';
+    fileInput.setAttribute('accept', '.nes,.gba,.gb,.gbc,.sfc,.smc,.md,.gen,.smd,.bin,.zip,.7z');
+    fileInput.click();
+  });
+  dropZone.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      dropZone.click();
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dropZone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('drag');
+    });
+  });
+  ['dragleave', 'dragend'].forEach(function (ev) {
+    dropZone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('drag');
+    });
+  });
+  dropZone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropZone.classList.remove('drag');
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) {
+      state.pendingArcadeCore = null;
+      acceptFile(files[0]);
+    }
+  });
+  // 防止浏览器把拖到页面其他位置的 ROM 当作打开文件
+  ['dragover', 'drop'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { e.preventDefault(); });
+  });
+
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files.length) {
+      acceptFile(fileInput.files[0]);
+    }
+  });
+
+  function formatSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+    if (bytes >= 1024) return (bytes / 1024).toFixed(0) + ' KB';
+    return bytes + ' B';
+  }
+
+  function detectCore(fileName) {
+    var ext = (fileName.split('.').pop() || '').toLowerCase();
+    if (ext === 'zip' || ext === '7z') return 'arcade';
+    if (ext === 'nes') return 'nes';
+    if (ext === 'gba') return 'gba';
+    if (ext === 'gb' || ext === 'gbc') return 'gb';
+    if (ext === 'sfc' || ext === 'smc') return 'snes';
+    if (ext === 'md' || ext === 'gen' || ext === 'smd' || ext === 'bin') return 'segaMD';
+    return 'arcade';
+  }
+
+  function acceptFile(file) {
+    if (!file) return;
+    var core = state.pendingArcadeCore || detectCore(file.name);
+    state.pendingArcadeCore = null;
+    state.localFile = file;
+    localEmpty.hidden = true;
+    localInfo.hidden = false;
+    localName.textContent = file.name;
+    localSize.textContent = formatSize(file.size) + ' · 本地文件（未上传）';
+    coreSelect.value = core;
+    regionSelect.value = '';
+    syncRegionSelect();
+    setActiveCard(null);
+    launchLocal();
+  }
+
+  function syncRegionSelect() {
+    regionWrap.hidden = coreSelect.value !== 'nes';
+  }
+
+  function launchLocal() {
+    if (!state.localFile) return;
+    var core = coreSelect.value;
+    syncRegionSelect();
+    var oldUrl = state.localBlobUrl;
+    var newUrl = URL.createObjectURL(state.localFile);
+    state.localBlobUrl = newUrl;
+    if (oldUrl && oldUrl !== newUrl) {
+      setTimeout(function () { URL.revokeObjectURL(oldUrl); }, 10000);
+    }
+    var label = CORE_LABELS[core] || core;
+    var src = './player.html?blob=' + encodeURIComponent(newUrl) + '&file=' + encodeURIComponent(state.localFile.name) + '&core=' + encodeURIComponent(core);
+    if (core === 'nes' && regionSelect.value) src += '&region=' + encodeURIComponent(regionSelect.value);
+    var controls = (core === 'arcade' || core === 'mame')
+      ? '方向键移动 · Z / X 等动作键 · V 投币 · Enter 开始 · 可在游戏「控制设置」改键'
+      : '方向键移动 · Z / X 动作键 · Enter 开始 · 可在游戏「控制设置」改键';
+    setPlayer(src, {
+      title: state.localFile.name,
+      meta: label + ' · 本地 ROM · 尚未上传',
+      controls: controls,
+      tags: [label, '本地读取', '不上传']
+    });
+  }
+
+  launchLocalBtn.addEventListener('click', launchLocal);
+  coreSelect.addEventListener('change', function () {
+    regionSelect.value = '';
+    syncRegionSelect();
+    launchLocal();
+  });
+  regionSelect.addEventListener('change', launchLocal);
+  clearLocalBtn.addEventListener('click', function () {
+    state.localFile = null;
+    if (state.localBlobUrl) {
+      URL.revokeObjectURL(state.localBlobUrl);
+      state.localBlobUrl = '';
+    }
+    localInfo.hidden = true;
+    localEmpty.hidden = false;
+    regionWrap.hidden = true;
+    fileInput.value = '';
+  });
+
+  // 初始遮罩兜底：iframe 第一次加载完成前后都确保会收起
+  setTimeout(hideLoading, 5000);
+})();
+</script>
+</body>
+</html>

@@ -3,37 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>LINGLING ARCADE · 现成联机游戏 & 开源成品库</title>
-<meta name="description" content="《Sorcerers》好友联机魔法对战 + 100 多款 MIT 开源成品网页游戏，即点即玩。">
+<title>LINGLING ARCADE · 真 3D 游戏 & 多人联机</title>
+<meta name="description" content="站内直接玩 Minecraft 1.8.8 网页版，另有 Krunker、Shell Shockers、Smash Karts、Metacube 等 3D 多人游戏。">
 <style>
   :root {
-    --bg: #060815;
-    --bg-soft: #0b1024;
-    --panel: rgba(14, 19, 42, .68);
-    --panel-strong: rgba(16, 22, 48, .88);
+    --bg: #050a12;
+    --bg-2: #071019;
+    --panel: rgba(10, 20, 30, .72);
+    --panel-2: rgba(12, 24, 36, .9);
     --line: rgba(255, 255, 255, .09);
-    --line-strong: rgba(255, 255, 255, .16);
-    --text: #f4f7ff;
-    --muted: #9aa7c7;
-    --muted-2: #6f7da0;
-    --teal: #5ef2d6;
+    --line-2: rgba(255, 255, 255, .16);
+    --text: #f2f7ff;
+    --muted: #9eb0c9;
+    --muted-2: #6e8099;
+    --green: #66f08a;
+    --mint: #5ef2d6;
     --blue: #6aa9ff;
     --violet: #9a7bff;
-    --amber: #ffbf69;
+    --amber: #ffc066;
     --pink: #ff7eb6;
-    --radius: 24px;
-    --shadow: 0 24px 80px rgba(0, 0, 0, .45);
     --maxw: 1180px;
+    --shadow: 0 24px 80px rgba(0, 0, 0, .5);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
   html { scroll-behavior: smooth; }
 
   body {
     min-height: 100vh;
-    background: var(--bg);
     color: var(--text);
+    background: var(--bg);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     line-height: 1.65;
     overflow-x: hidden;
@@ -46,10 +45,10 @@
     inset: 0;
     z-index: -3;
     background:
-      radial-gradient(ellipse 60% 55% at 8% 0%, rgba(94, 242, 214, .13), transparent 60%),
-      radial-gradient(ellipse 55% 55% at 96% 10%, rgba(154, 123, 255, .16), transparent 62%),
-      radial-gradient(ellipse 60% 50% at 50% 108%, rgba(255, 126, 182, .10), transparent 65%),
-      linear-gradient(180deg, #060815 0%, #070a1a 50%, #050712 100%);
+      radial-gradient(ellipse 62% 55% at 8% 0%, rgba(102, 240, 138, .14), transparent 60%),
+      radial-gradient(ellipse 55% 55% at 95% 8%, rgba(106, 169, 255, .14), transparent 62%),
+      radial-gradient(ellipse 60% 50% at 50% 108%, rgba(255, 192, 102, .09), transparent 65%),
+      linear-gradient(180deg, #050a12 0%, #071019 52%, #050911 100%);
   }
 
   body::after {
@@ -58,41 +57,37 @@
     inset: 0;
     z-index: -2;
     background-image:
-      linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 80%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.75), transparent 80%);
+      linear-gradient(rgba(255, 255, 255, .027) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .027) 1px, transparent 1px);
+    background-size: 68px 68px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 82%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 82%);
   }
 
   a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
 
   .wrap { width: min(var(--maxw), calc(100% - 44px)); margin: 0 auto; }
 
-  /* ---------- nav ---------- */
+  /* header */
   header {
     position: sticky;
     top: 0;
-    z-index: 30;
+    z-index: 40;
     padding: 14px 0;
+    background: rgba(5, 10, 18, .68);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    background: rgba(6, 8, 21, .62);
-    border-bottom: 1px solid rgba(255, 255, 255, .06);
   }
 
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-  }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 11px;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: .09em;
     font-size: 14px;
     white-space: nowrap;
@@ -101,22 +96,22 @@
   .brand-mark {
     width: 34px;
     height: 34px;
-    border-radius: 11px;
+    border-radius: 10px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, var(--teal), var(--blue) 55%, var(--violet));
-    color: #050814;
+    background: linear-gradient(135deg, #66f08a, #5ef2d6 52%, #6aa9ff);
+    color: #04110b;
     font-size: 17px;
     font-weight: 900;
-    box-shadow: 0 8px 28px rgba(94, 242, 214, .3);
+    box-shadow: 0 8px 28px rgba(102, 240, 138, .28);
   }
 
-  .brand i { color: var(--teal); font-style: normal; }
+  .brand i { color: var(--green); font-style: normal; }
 
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     font-size: 14px;
     color: var(--muted);
   }
@@ -127,27 +122,24 @@
     transition: .2s ease;
   }
 
-  .nav-links a:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, .07);
-  }
+  .nav-links a:hover { color: var(--text); background: rgba(255, 255, 255, .07); }
 
   .nav-links .nav-cta {
     margin-left: 6px;
     padding: 9px 16px;
-    color: #071018;
-    font-weight: 750;
-    background: linear-gradient(135deg, var(--teal), #9df7e5);
-    box-shadow: 0 8px 26px rgba(94, 242, 214, .22);
+    color: #05130b;
+    font-weight: 800;
+    background: linear-gradient(135deg, #66f08a, #a6f9c1);
+    box-shadow: 0 8px 26px rgba(102, 240, 138, .22);
   }
 
-  .nav-links .nav-cta:hover { background: #8bf6e3; color: #071018; }
+  .nav-links .nav-cta:hover { background: #91f7ae; color: #05130b; }
 
-  /* ---------- hero ---------- */
+  /* hero */
   .hero {
-    padding: 76px 0 54px;
+    padding: 74px 0 52px;
     display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
     align-items: center;
     gap: 48px;
   }
@@ -158,37 +150,35 @@
     gap: 9px;
     padding: 7px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(94, 242, 214, .28);
-    background: rgba(94, 242, 214, .08);
-    color: #a6f8e9;
+    border: 1px solid rgba(102, 240, 138, .3);
+    background: rgba(102, 240, 138, .08);
+    color: #b1f8c4;
     font-size: 12.5px;
-    font-weight: 650;
-    letter-spacing: .04em;
+    font-weight: 700;
+    letter-spacing: .035em;
   }
 
   .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--teal);
-    box-shadow: 0 0 0 4px rgba(94, 242, 214, .15);
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(102, 240, 138, .15);
     animation: pulse 2.2s infinite;
   }
 
-  @keyframes pulse {
-    50% { box-shadow: 0 0 0 8px rgba(94, 242, 214, 0); }
-  }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(102, 240, 138, 0); } }
 
   h1 {
     margin-top: 22px;
-    font-size: clamp(40px, 6vw, 68px);
+    font-size: clamp(40px, 5.8vw, 66px);
     line-height: 1.08;
     letter-spacing: -.035em;
-    font-weight: 850;
+    font-weight: 860;
   }
 
   .grad {
-    background: linear-gradient(100deg, var(--teal) 0%, var(--blue) 46%, var(--violet) 100%);
+    background: linear-gradient(100deg, #75f394 0%, #5ef2d6 42%, #6aa9ff 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -196,19 +186,18 @@
 
   .hero-copy {
     margin-top: 20px;
-    max-width: 570px;
+    max-width: 590px;
     color: var(--muted);
     font-size: 16.5px;
     line-height: 1.85;
   }
 
-  .hero-copy strong { color: #e8efff; font-weight: 700; }
+  .hero-copy strong { color: #eef6ff; font-weight: 750; }
 
   .hero-actions {
-    margin-top: 30px;
+    margin-top: 28px;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 12px;
   }
 
@@ -216,56 +205,55 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 8px;
     min-height: 50px;
-    padding: 0 24px;
+    padding: 0 23px;
     border-radius: 15px;
     font-size: 15.5px;
-    font-weight: 780;
-    letter-spacing: .01em;
+    font-weight: 800;
     transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
   }
 
   .btn:hover { transform: translateY(-2px); }
 
   .btn-primary {
-    color: #051018;
-    background: linear-gradient(135deg, #5ef2d6 0%, #74d5ff 52%, #9a7bff 120%);
-    box-shadow: 0 14px 42px rgba(94, 242, 214, .26), inset 0 1px 0 rgba(255,255,255,.45);
+    color: #04130a;
+    background: linear-gradient(135deg, #66f08a 0%, #73f3c7 55%, #74c4ff 120%);
+    box-shadow: 0 14px 42px rgba(102, 240, 138, .25), inset 0 1px 0 rgba(255,255,255,.45);
   }
 
-  .btn-primary:hover { box-shadow: 0 18px 52px rgba(94, 242, 214, .38), inset 0 1px 0 rgba(255,255,255,.5); }
+  .btn-primary:hover { box-shadow: 0 18px 52px rgba(102, 240, 138, .36); }
 
   .btn-ghost {
-    color: #dbe5ff;
+    color: #dce8fb;
     background: rgba(255, 255, 255, .055);
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line-2);
     backdrop-filter: blur(10px);
   }
 
   .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
 
   .hero-stats {
-    margin-top: 34px;
+    margin-top: 30px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 9px;
   }
 
   .stat-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     padding: 8px 13px;
     border-radius: 12px;
     border: 1px solid var(--line);
     background: rgba(255, 255, 255, .035);
-    color: #b8c5e4;
+    color: #bdcbe2;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
   }
 
-  .stat-pill b { color: var(--text); font-weight: 750; }
+  .stat-pill b { color: var(--text); font-weight: 800; }
 
   .source-note {
     margin-top: 20px;
@@ -274,8 +262,8 @@
     gap: 8px;
     color: var(--muted-2);
     font-size: 12.5px;
-    line-height: 1.7;
-    max-width: 540px;
+    line-height: 1.72;
+    max-width: 570px;
   }
 
   .source-note::before {
@@ -293,13 +281,12 @@
     color: #cbd6f2;
   }
 
-  /* hero visual */
   .hero-visual { position: relative; }
 
   .visual-glow {
     position: absolute;
-    inset: 8% -4% -6% 4%;
-    background: linear-gradient(135deg, rgba(94, 242, 214, .26), rgba(154, 123, 255, .32));
+    inset: 8% 2% -6% 4%;
+    background: linear-gradient(135deg, rgba(102, 240, 138, .25), rgba(106, 169, 255, .3));
     filter: blur(52px);
     opacity: .65;
     z-index: -1;
@@ -309,22 +296,12 @@
     position: relative;
     border-radius: 22px;
     padding: 10px;
-    background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
-    border: 1px solid rgba(255, 255, 255, .15);
+    background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.035));
+    border: 1px solid rgba(255, 255, 255, .16);
     box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.16);
-    transform: perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
-    transition: transform .35s ease;
   }
 
-  .browser-frame:hover { transform: perspective(1200px) rotateY(0) rotateX(0) translateY(-3px); }
-
-  .browser-bar {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 5px 11px;
-  }
-
+  .browser-bar { display: flex; align-items: center; gap: 7px; padding: 4px 5px 11px; }
   .tl { width: 10px; height: 10px; border-radius: 50%; background: #ff6b7a; }
   .tl.y { background: #ffc857; }
   .tl.g { background: #59e28d; }
@@ -334,9 +311,9 @@
     margin-left: 9px;
     padding: 5px 12px;
     border-radius: 9px;
-    background: rgba(5, 8, 20, .6);
+    background: rgba(4, 9, 17, .65);
     border: 1px solid rgba(255,255,255,.08);
-    color: #9fb0d7;
+    color: #a3b6d2;
     font-size: 11px;
     font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
     white-space: nowrap;
@@ -352,7 +329,7 @@
     object-fit: cover;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, .1);
-    background: #0b1024;
+    background: #08121c;
   }
 
   .live-tag {
@@ -364,61 +341,55 @@
     gap: 6px;
     padding: 5px 10px;
     border-radius: 999px;
-    background: rgba(5, 9, 22, .76);
-    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(4, 10, 17, .78);
+    border: 1px solid rgba(255, 255, 255, .17);
     backdrop-filter: blur(10px);
     font-size: 11px;
-    font-weight: 700;
-    color: #dff9f3;
+    font-weight: 750;
+    color: #e0fff0;
   }
 
   .live-tag .dot { width: 6px; height: 6px; }
 
   .float-card {
     position: absolute;
-    left: -22px;
+    left: -18px;
     bottom: -22px;
     display: flex;
     align-items: center;
     gap: 11px;
     padding: 11px 14px;
     border-radius: 16px;
-    background: rgba(10, 15, 34, .86);
-    border: 1px solid rgba(255, 255, 255, .14);
-    box-shadow: 0 16px 46px rgba(0,0,0,.45);
+    background: rgba(8, 18, 29, .9);
+    border: 1px solid rgba(255, 255, 255, .15);
+    box-shadow: 0 16px 46px rgba(0,0,0,.48);
     backdrop-filter: blur(16px);
     font-size: 12px;
   }
 
   .float-icon {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 11px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, rgba(94,242,214,.22), rgba(154,123,255,.25));
-    border: 1px solid rgba(255,255,255,.12);
-    font-size: 16px;
+    background: linear-gradient(135deg, #4f9e58, #8b5a34);
+    border: 1px solid rgba(255,255,255,.15);
+    font-size: 17px;
   }
 
   .float-card b { display: block; font-size: 12.5px; }
   .float-card span { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
 
-  /* ---------- sections ---------- */
-  section { padding: 56px 0; scroll-margin-top: 84px; }
+  /* sections */
+  section { padding: 54px 0; scroll-margin-top: 86px; }
 
-  .sec-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 26px;
-  }
+  .sec-head { margin-bottom: 24px; }
 
   .kicker {
-    color: var(--teal);
+    color: var(--mint);
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: .16em;
     text-transform: uppercase;
   }
@@ -428,75 +399,206 @@
     font-size: clamp(28px, 4vw, 42px);
     line-height: 1.18;
     letter-spacing: -.025em;
-    font-weight: 830;
+    font-weight: 850;
   }
 
   .sec-desc {
     margin-top: 9px;
-    max-width: 640px;
+    max-width: 680px;
     color: var(--muted);
     font-size: 14.5px;
   }
 
-  /* feature card */
-  .feature-panel {
-    position: relative;
+  /* wide minecraft card */
+  .wide-card {
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
     overflow: hidden;
-    border-radius: 28px;
-    border: 1px solid var(--line-strong);
+    border-radius: 26px;
+    border: 1px solid rgba(102, 240, 138, .25);
     background:
-      radial-gradient(ellipse 55% 100% at 0% 0%, rgba(94, 242, 214, .13), transparent 60%),
-      radial-gradient(ellipse 55% 100% at 100% 100%, rgba(154, 123, 255, .17), transparent 62%),
+      radial-gradient(ellipse 60% 100% at 100% 100%, rgba(102, 240, 138, .12), transparent 65%),
       var(--panel);
     box-shadow: var(--shadow);
-    padding: 34px;
+    margin-bottom: 16px;
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
   }
 
-  .feature-grid {
+  .wide-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(102, 240, 138, .5);
+    box-shadow: 0 26px 70px rgba(0,0,0,.52), 0 0 0 1px rgba(102,240,138,.12);
+  }
+
+  .wide-media { position: relative; min-height: 100%; background: #08121c; }
+
+  .wide-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    object-fit: cover;
+    transition: transform .5s ease;
+  }
+
+  .wide-card:hover .wide-media img { transform: scale(1.025); }
+
+  .media-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(4, 14, 9, .8);
+    border: 1px solid rgba(102, 240, 138, .42);
+    color: #b5f9c6;
+    backdrop-filter: blur(8px);
+  }
+
+  .wide-body {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .wide-body h3 {
+    margin-top: 9px;
+    font-size: clamp(24px, 2.8vw, 32px);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+
+  .wide-body p {
+    margin-top: 11px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.78;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
+
+  .chips span {
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, .04);
+    color: #b6c8df;
+    font-size: 11.5px;
+    font-weight: 650;
+  }
+
+  .wide-cta {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #9bf8b7;
+    font-size: 14px;
+    font-weight: 850;
+  }
+
+  /* game cards */
+  .game-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-top: 24px;
+    gap: 15px;
   }
 
-  .feature-tile {
-    padding: 20px;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, .08);
-    background: rgba(255, 255, 255, .035);
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    background: var(--panel);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
   }
 
-  .tile-ico {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 14px;
-    background: rgba(94, 242, 214, .12);
-    border: 1px solid rgba(94, 242, 214, .22);
-    color: var(--teal);
-    font-size: 13px;
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, .22);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, .4);
+  }
+
+  .card-media { position: relative; overflow: hidden; background: #08121c; }
+
+  .card-media img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform .45s ease;
+  }
+
+  .game-card:hover .card-media img { transform: scale(1.045); }
+
+  .card-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5, 10, 18, .55), transparent 50%);
+    pointer-events: none;
+  }
+
+  .badge {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: .04em;
+    letter-spacing: .03em;
+    background: rgba(5, 10, 18, .78);
+    border: 1px solid rgba(255, 255, 255, .2);
+    color: #e6f0ff;
+    backdrop-filter: blur(8px);
   }
 
-  .feature-tile h3 { font-size: 16px; margin-bottom: 6px; }
-  .feature-tile p { color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+  .card-body { padding: 17px 18px 18px; display: flex; flex-direction: column; flex: 1; }
 
-  /* steps */
+  .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+  .card-title h3 { font-size: 18px; letter-spacing: -.015em; }
+
+  .card-title .arrow { color: var(--muted-2); font-size: 17px; transition: .2s; }
+
+  .game-card:hover .card-title .arrow { color: var(--green); transform: translate(2px, -2px); }
+
+  .card-body p {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.72;
+    flex: 1;
+  }
+
+  /* how to */
+  .how-panel {
+    border-radius: 26px;
+    border: 1px solid var(--line-2);
+    padding: 30px;
+    background:
+      radial-gradient(ellipse 55% 100% at 0% 0%, rgba(102, 240, 138, .11), transparent 60%),
+      radial-gradient(ellipse 55% 100% at 100% 100%, rgba(106, 169, 255, .12), transparent 62%),
+      var(--panel);
+    box-shadow: var(--shadow);
+  }
+
   .steps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
-    margin-top: 24px;
+    margin-top: 22px;
   }
 
   .step {
-    position: relative;
-    padding: 22px 20px 20px;
+    padding: 21px 19px;
     border-radius: 18px;
-    background: rgba(6, 10, 24, .55);
+    background: rgba(5, 12, 21, .58);
     border: 1px solid rgba(255, 255, 255, .08);
   }
 
@@ -506,24 +608,35 @@
     width: 30px;
     height: 30px;
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--teal), var(--blue));
-    color: #051018;
+    background: linear-gradient(135deg, #66f08a, #5ef2d6);
+    color: #04130a;
     font-size: 13px;
     font-weight: 900;
-    margin-bottom: 13px;
+    margin-bottom: 12px;
   }
 
-  .step h3 { font-size: 15.5px; margin-bottom: 5px; }
-  .step p { color: var(--muted); font-size: 13px; line-height: 1.75; }
+  .step h3 { font-size: 15.5px; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 13px; line-height: 1.78; }
 
   .step code {
-    padding: 1px 6px;
-    border-radius: 6px;
-    background: rgba(255,255,255,.08);
-    color: #d7e3ff;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255,255,255,.09);
+    color: #dce9ff;
     font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-    font-size: 12px;
+    font-size: 11.5px;
   }
+
+  .control-list {
+    margin-top: 12px;
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .control-list b { color: #dce9ff; font-weight: 750; }
 
   .tip-line {
     margin-top: 18px;
@@ -538,151 +651,31 @@
     font-size: 12.5px;
   }
 
-  .text-link {
-    color: var(--teal);
-    font-weight: 700;
-    font-size: 13.5px;
-    transition: .18s;
-  }
+  .text-link { color: var(--mint); font-weight: 750; font-size: 13.5px; }
+  .text-link:hover { color: #b5fff1; }
 
-  .text-link:hover { color: #b5fff4; }
-
-  /* library */
-  .game-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .game-card {
-    --c: #5ef2d6;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 230px;
-    padding: 19px;
+  /* legacy bar */
+  .legacy {
+    margin-top: 6px;
+    padding: 20px 24px;
     border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .09);
-    background:
-      radial-gradient(ellipse 75% 60% at 100% 0%, color-mix(in srgb, var(--c) 17%, transparent), transparent 68%),
-      var(--panel);
-    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-  }
-
-  .game-card:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--c) 42%, transparent);
-    box-shadow: 0 18px 46px rgba(0, 0, 0, .35), 0 0 0 1px color-mix(in srgb, var(--c) 14%, transparent);
-  }
-
-  .game-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 15px;
-  }
-
-  .game-mark {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    display: grid;
-    place-items: center;
-    color: #06101a;
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: -.03em;
-    background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #ffffff 25%));
-    box-shadow: 0 8px 24px color-mix(in srgb, var(--c) 22%, transparent);
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
-    border-radius: 7px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: .04em;
-    color: color-mix(in srgb, var(--c) 82%, white 15%);
-    border: 1px solid color-mix(in srgb, var(--c) 34%, transparent);
-    background: color-mix(in srgb, var(--c) 11%, transparent);
-  }
-
-  .game-card h3 { font-size: 17px; letter-spacing: -.01em; }
-
-  .game-card p {
-    margin-top: 7px;
-    color: var(--muted);
-    font-size: 12.8px;
-    line-height: 1.72;
-    flex: 1;
-  }
-
-  .game-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 15px;
-    padding-top: 13px;
-    border-top: 1px solid rgba(255, 255, 255, .07);
-  }
-
-  .tag {
-    color: var(--muted-2);
-    font-size: 11.5px;
-    font-weight: 650;
-  }
-
-  .play-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: color-mix(in srgb, var(--c) 84%, white 14%);
-    font-size: 12.5px;
-    font-weight: 800;
-  }
-
-  .play-link::after {
-    content: "↗";
-    transition: transform .18s ease;
-  }
-
-  .game-card:hover .play-link::after { transform: translate(2px, -2px); }
-
-  .collection-bar {
-    margin-top: 16px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .03);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 22px 24px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, .1);
-    background:
-      radial-gradient(ellipse 45% 100% at 100% 50%, rgba(94, 242, 214, .12), transparent 70%),
-      var(--panel);
+    gap: 14px;
+    color: var(--muted);
+    font-size: 13px;
   }
 
-  .collection-bar b { display: block; font-size: 16px; margin-bottom: 3px; }
-  .collection-bar span { color: var(--muted); font-size: 13px; }
+  .legacy b { color: #dce8fb; }
 
-  .collection-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .legacy-links { display: flex; flex-wrap: wrap; gap: 16px; }
 
-  .btn-sm {
-    min-height: 42px;
-    padding: 0 17px;
-    border-radius: 12px;
-    font-size: 13.5px;
-  }
-
-  /* footer */
   footer {
-    padding: 36px 0 46px;
+    padding: 34px 0 46px;
     color: var(--muted-2);
     font-size: 12.5px;
   }
@@ -694,30 +687,27 @@
     gap: 8px;
   }
 
-  .footer-box a {
-    color: #9fb2dc;
-    text-decoration: underline;
-    text-decoration-color: rgba(159, 178, 220, .32);
-    text-underline-offset: 3px;
-  }
-
-  .footer-box a:hover { color: var(--teal); }
-
   .footer-brand {
-    font-weight: 800;
-    color: #dbe5ff;
+    font-weight: 850;
+    color: #dbe8ff;
     letter-spacing: .06em;
     margin-bottom: 4px;
   }
 
-  /* reveal */
-  .reveal { transition: opacity .65s ease, transform .65s ease; }
-  .reveal.on { opacity: 1; transform: none; }
+  .footer-box a {
+    color: #a9bce0;
+    text-decoration: underline;
+    text-decoration-color: rgba(169, 188, 224, .32);
+    text-underline-offset: 3px;
+  }
+
+  .footer-box a:hover { color: var(--mint); }
 
   @media (max-width: 1000px) {
-    .hero { grid-template-columns: 1fr; gap: 38px; padding-top: 48px; }
-    .hero-visual { max-width: 720px; }
-    .browser-frame { transform: none; }
+    .hero { grid-template-columns: 1fr; gap: 38px; padding-top: 46px; }
+    .hero-visual { max-width: 740px; }
+    .wide-card { grid-template-columns: 1fr; }
+    .wide-media img { min-height: 0; aspect-ratio: 16 / 9; }
     .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nav-links a:not(.nav-cta) { display: none; }
   }
@@ -731,27 +721,23 @@
     .hero { padding: 34px 0 38px; gap: 30px; }
     h1 { font-size: clamp(34px, 10vw, 48px); margin-top: 16px; }
     .hero-copy { font-size: 15px; }
-    .hero-actions { margin-top: 24px; }
+    .hero-actions { margin-top: 23px; }
     .btn { width: 100%; }
-    .hero-stats { margin-top: 24px; gap: 8px; }
+    .hero-stats { margin-top: 23px; gap: 8px; }
     .stat-pill { padding: 7px 10px; font-size: 12px; }
     .float-card { left: 10px; bottom: -18px; padding: 9px 11px; }
     .float-icon { width: 30px; height: 30px; }
     .live-tag { top: 38px; left: 16px; }
-    section { padding: 38px 0; }
-    .feature-panel { padding: 22px 18px; border-radius: 22px; }
-    .feature-grid, .steps { grid-template-columns: 1fr; }
-    .sec-head { display: block; margin-bottom: 18px; }
-    .game-grid { grid-template-columns: 1fr; gap: 12px; }
-    .game-card { min-height: 0; padding: 17px; }
-    .collection-bar { padding: 18px; }
-    .collection-actions .btn { width: auto; }
+    section { padding: 36px 0; }
+    .wide-body { padding: 22px 18px 24px; }
+    .game-grid, .steps { grid-template-columns: 1fr; gap: 12px; }
+    .how-panel { padding: 22px 18px; border-radius: 22px; }
+    .legacy { padding: 17px 18px; }
     .footer-box { gap: 7px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    .reveal { opacity: 1; transform: none; }
   }
 </style>
 </head>
@@ -765,10 +751,10 @@
         <span>LINGLING <i>ARCADE</i></span>
       </a>
       <div class="nav-links">
-        <a href="#feature">主推联机</a>
-        <a href="#library">成品游戏库</a>
-        <a href="#howto">联机教程</a>
-        <a class="nav-cta" href="./sorcerers/">开始联机 →</a>
+        <a href="#play">3D 主推</a>
+        <a href="#library">3D 游戏库</a>
+        <a href="#howto">操作说明</a>
+        <a class="nav-cta" href="./eaglercraft/">进入 Minecraft →</a>
       </div>
     </nav>
   </div>
@@ -778,24 +764,24 @@
   <div class="wrap">
 
     <!-- HERO -->
-    <section class="hero" aria-label="主推游戏 Sorcerers">
+    <section class="hero" id="play" aria-label="主推 3D 游戏 Minecraft 网页版">
       <div>
-        <span class="eyebrow"><span class="dot"></span>现成开源成品 · 真人在线联机</span>
-        <h1>现成的联机大作，<br><span class="grad">现在就开打。</span></h1>
+        <span class="eyebrow"><span class="dot"></span>3D 完整模型 · 站内直接玩 · 支持联机</span>
+        <h1>这次不是文字游戏，<br><span class="grad">是真 3D 方块世界。</span></h1>
         <p class="hero-copy">
-          <strong>《Sorcerers》</strong>是一款受 Worms 启发的回合制魔法炮击对战。不用下载、不用注册——创建房间，把 4 位房间码发给朋友，就能跨设备开一局真正的对战。
+          把 <strong>《Minecraft 1.8.8》网页版</strong>整份搬到了站内：完整 3D 方块地形、生物与人物模型、第一人称手臂、合成与生存。可以自己建世界，也能连多人服务器；手机打开会自动切触屏操作。
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="./sorcerers/">立即进入 Sorcerers <span>→</span></a>
-          <a class="btn btn-ghost" href="#library">还有哪些成品 ↓</a>
+          <a class="btn btn-primary" href="./eaglercraft/">进入 3D 世界（Minecraft）<span>→</span></a>
+          <a class="btn btn-ghost" href="#library">看更多 3D 联机 ↓</a>
         </div>
         <div class="hero-stats">
-          <span class="stat-pill"><b>2–4 人</b> 联机</span>
-          <span class="stat-pill"><b>5 张</b> 官方地图</span>
-          <span class="stat-pill"><b>手机 / 电脑</b> 可玩</span>
-          <span class="stat-pill"><b>0 安装</b> 点开即玩</span>
+          <span class="stat-pill"><b>完整 3D</b> 方块模型</span>
+          <span class="stat-pill"><b>单人 / 多人</b> 服务器</span>
+          <span class="stat-pill"><b>触屏自动适配</b></span>
+          <span class="stat-pill"><b>站内直接运行</b></span>
         </div>
-        <p class="source-note">本站不搞“自制小游戏”：主推游戏直接采用开源成品 lorgan3/sorcerers（GPL-3.0），下方游戏库来自 MIT 开源的 mini-browser-games。</p>
+        <p class="source-note">客户端为 EaglercraftX 1.8.8（WASM-GC）官方离线版，文件直接托管在本站；首次打开需加载 15–30 秒。不是自制，也不是文字卡片。</p>
       </div>
 
       <div class="hero-visual">
@@ -803,177 +789,149 @@
         <div class="browser-frame">
           <div class="browser-bar">
             <span class="tl"></span><span class="tl y"></span><span class="tl g"></span>
-            <span class="address">linglingnb.bbroot.com/sorcerers</span>
+            <span class="address">linglingnb.bbroot.com/eaglercraft</span>
           </div>
-          <img class="shot" src="./assets/sorcerers-gameplay.png" alt="Sorcerers 联机对战实机画面" width="1280" height="720">
+          <img class="shot" src="./assets/eaglercraft-gameplay.jpg" alt="Minecraft 1.8.8 网页版实机 3D 画面" width="1100" height="618">
           <span class="live-tag"><span class="dot"></span>实机画面</span>
         </div>
         <div class="float-card">
-          <span class="float-icon">⚡</span>
+          <span class="float-icon">⛏️</span>
           <div>
-            <b>房间码一键开黑</b>
-            <span>Host 建房 → 好友 Join → Start</span>
+            <b>Minecraft 1.8.8 · 站内托管</b>
+            <span>单人建世界 · 多人联机 · 手机触控</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURE -->
-    <section id="feature" class="reveal">
+    <!-- 3D LIBRARY -->
+    <section id="library">
       <div class="sec-head">
-        <div>
-          <span class="kicker">Main Event · 主推联机</span>
-          <h2>不是小游戏，是完整的一局对战。</h2>
-          <p class="sec-desc">回合制、地形破坏、法术组合与装备，再加好友房间——完整流程，直接托管在站内。</p>
-        </div>
+        <span class="kicker">3D Game Library · 完整模型</span>
+        <h2>更多 3D 联机游戏，全部现成。</h2>
+        <p class="sec-desc">真正的 3D 场景、角色 / 枪械 / 车辆模型和实时多人。下面这些直接采用官方现成版本，不在站内做任何文字化阉割。</p>
       </div>
 
-      <div class="feature-panel">
-        <div class="feature-grid">
-          <article class="feature-tile">
-            <div class="tile-ico">01</div>
-            <h3>真·好友联机</h3>
-            <p>点击 Host 生成 4 位房间码，好友在 Join game 输入即可加入同一局；也可以从公开大厅找房间。</p>
-          </article>
-          <article class="feature-tile">
-            <div class="tile-ico">02</div>
-            <h3>有策略的回合制</h3>
-            <p>45 秒一回合，10 分钟一局。走位、施法、破坏地形、抢装备，每一步都要算。</p>
-          </article>
-          <article class="feature-tile">
-            <div class="tile-ico">03</div>
-            <h3>点开就玩</h3>
-            <p>浏览器直接运行，电脑和手机都能开黑；不用下载客户端，也不用注册账号。</p>
-          </article>
+      <a class="wide-card" href="./eaglercraft/">
+        <div class="wide-media">
+          <img src="./assets/eaglercraft-play.jpg" alt="Minecraft 1.8.8 网页版 3D 游戏画面">
+          <span class="media-badge">站内直接玩 · 最稳</span>
         </div>
+        <div class="wide-body">
+          <span class="kicker">Main Pick · 3D 沙盒</span>
+          <h3>Minecraft 1.8.8 网页版</h3>
+          <p>完整的 3D 方块世界：树木、地形、动物、怪物、第一人称手臂、背包与合成，单人生存/创造模式都能玩。还支持 Multiplayer 连服务器，以及局域网 LAN 房间。</p>
+          <div class="chips"><span>完整 3D 模型</span><span>单人 / 多人</span><span>手机触屏</span><span>无需下载</span></div>
+          <span class="wide-cta">立即进入 3D 世界 →</span>
+        </div>
+      </a>
 
-        <div id="howto" style="margin-top:30px; scroll-margin-top:90px;">
-          <span class="kicker">How to play · 联机三步</span>
-          <div class="steps">
-            <article class="step">
-              <span class="step-num">1</span>
-              <h3>进入游戏，创建房间</h3>
-              <p>打开 Sorcerers，点 <code>Host</code>，选择地图、对局时长和回合时长。</p>
-            </article>
-            <article class="step">
-              <span class="step-num">2</span>
-              <h3>把房间码发给朋友</h3>
-              <p>页面右侧会显示 4 位 <code>Room code</code>，发给好友就行。</p>
-            </article>
-            <article class="step">
-              <span class="step-num">3</span>
-              <h3>好友加入，开始对战</h3>
-              <p>好友点 <code>Join game</code> 输入房间码；房主点 <code>Start</code> 直接开打。</p>
-            </article>
+      <div class="game-grid">
+        <a class="game-card" href="https://krunker.io/" target="_blank" rel="noreferrer">
+          <div class="card-media">
+            <img src="./assets/krunker.jpg" alt="Krunker.io 3D 第一人称射击画面">
+            <span class="badge">官方外链 ↗</span>
           </div>
+          <div class="card-body">
+            <div class="card-title"><h3>Krunker.io</h3><span class="arrow">↗</span></div>
+            <p>体素风 3D 第一人称射击：职业、枪械模型、地图和自定义皮肤，开局就进真人多人对战。</p>
+            <div class="chips"><span>3D FPS</span><span>实时多人</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://shellshock.io/" target="_blank" rel="noreferrer">
+          <div class="card-media">
+            <img src="./assets/shell-shockers.jpg" alt="Shell Shockers 3D 蛋仔射击画面">
+            <span class="badge">官方外链 ↗</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title"><h3>Shell Shockers</h3><span class="arrow">↗</span></div>
+            <p>控制武装鸡蛋，在 3D 竞技场里拿着枪互射；6 种职业、多种武器，节奏快又搞笑。</p>
+            <div class="chips"><span>3D FPS</span><span>实时多人</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://smashkarts.io/" target="_blank" rel="noreferrer">
+          <div class="card-media">
+            <img src="./assets/smash-karts.jpg" alt="Smash Karts 3D 卡丁车大战画面">
+            <span class="badge">官方外链 ↗</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title"><h3>Smash Karts</h3><span class="arrow">↗</span></div>
+            <p>3 分钟一局的 3D 卡丁车大乱斗：开车、捡武器、炸对手，手机和电脑都能实时匹配。</p>
+            <div class="chips"><span>3D 竞速</span><span>实时多人</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://play.metacube.games/" target="_blank" rel="noreferrer">
+          <div class="card-media">
+            <img src="./assets/metacube.jpg" alt="Metacube 3D 体素 MMO 画面">
+            <span class="badge">开源 MIT ↗</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title"><h3>Metacube</h3><span class="arrow">↗</span></div>
+            <p>MIT 开源的 3D 体素浏览器 MMO：多人共享 1600 万方块世界，挖矿、爆破、组队打 Boss。</p>
+            <div class="chips"><span>3D 体素</span><span>MMO</span><span>开源</span></div>
+          </div>
+        </a>
+
+        <a class="game-card" href="https://neonetrek.com/" target="_blank" rel="noreferrer">
+          <div class="card-media">
+            <img src="./assets/neonetrek.jpg" alt="NeoNetrek 3D 太空舰队对战画面">
+            <span class="badge">官方外链 ↗</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title"><h3>NeoNetrek</h3><span class="arrow">↗</span></div>
+            <p>经典团队太空战的新 3D 浏览器客户端：指挥星舰、争夺星球，和真人玩家实时打团队战。</p>
+            <div class="chips"><span>3D 太空</span><span>团队对战</span></div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- HOW TO -->
+    <section id="howto">
+      <div class="sec-head">
+        <span class="kicker">How to Play · 开玩说明</span>
+        <h2>Minecraft 网页版怎么玩？</h2>
+      </div>
+
+      <div class="how-panel">
+        <div class="steps">
+          <article class="step">
+            <span class="step-num">1</span>
+            <h3>进入并等待加载</h3>
+            <p>点击上方「进入 3D 世界」，等 15–30 秒让 WASM 加载完。出现主菜单后点 <code>Singleplayer</code> → <code>Create New World</code> 就能进 3D 世界。</p>
+          </article>
+          <article class="step">
+            <span class="step-num">2</span>
+            <h3>电脑 / 手机操作</h3>
+            <div class="control-list">
+              <span><b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键挖/攻击 · 右键放置 · E 背包 · Esc 菜单</span>
+              <span><b>手机：</b>检测到触摸会自动出现方向/跳跃/挖掘按钮，建议横屏；卡的话在 Options → Video Settings 调低 Render Distance。</span>
+            </div>
+          </article>
+          <article class="step">
+            <span class="step-num">3</span>
+            <h3>怎么联机</h3>
+            <p>主菜单点 <code>Multiplayer</code> → <code>Add Server</code>，填服务器地址就能进公共服。单人世界也可以点 <code>Open to LAN</code>，让同一 Wi‑Fi 的朋友输入房间码加入。</p>
+          </article>
         </div>
 
         <div class="tip-line">
-          <span>联机使用 PeerJS P2P 连接；若公共大厅加载较慢，直接填房间码加入最稳。</span>
-          <a class="text-link" href="./sorcerers/">进入游戏，创建房间 →</a>
+          <span>外链游戏直接跳官方站点；如果网络波动打不开，优先玩站内托管的 Minecraft 网页版。</span>
+          <a class="text-link" href="./eaglercraft/">现在进入 Minecraft 网页版 →</a>
         </div>
       </div>
     </section>
 
-    <!-- LIBRARY -->
-    <section id="library" class="reveal">
-      <div class="sec-head">
-        <div>
-          <span class="kicker">MIT Open Source · 成品游戏库</span>
-          <h2>这些，也都是别人做好的成品。</h2>
-          <p class="sec-desc">全部直接采用 MIT 开源网页游戏并托管在站内，单文件、无广告弹窗、点开即玩。挑一个感兴趣的试试。</p>
-        </div>
-      </div>
-
-      <div class="game-grid">
-        <a class="game-card" href="./mini-games/shan-hai.html" style="--c:#ff9f6b">
-          <div class="game-top">
-            <span class="game-mark">山海</span>
-            <span class="badge">SSS</span>
-          </div>
-          <h3>山海伏魔录</h3>
-          <p>三行者卡牌肉鸽：18 层分支地图、33 张双形态卡牌、12 件遗物、三位首领。选牌、构筑、渡劫。</p>
-          <div class="game-foot"><span class="tag">卡牌肉鸽</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/starforge-idle.html" style="--c:#ffcf6b">
-          <div class="game-top">
-            <span class="game-mark">星炉</span>
-            <span class="badge">SSS</span>
-          </div>
-          <h3>星炉工坊</h3>
-          <p>放置经营大循环：生产链、研究矩阵、专员、远航、自动战斗、装备与星核重启，越挂越上头。</p>
-          <div class="game-foot"><span class="tag">放置经营</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/ball-arena.html" style="--c:#74b9ff">
-          <div class="game-top">
-            <span class="game-mark">星团</span>
-            <span class="badge">SSS</span>
-          </div>
-          <h3>星团大作战</h3>
-          <p>吞噬竞技：自由、团队、生存、大逃杀、据点等模式；吞噬成长、分裂围猎，还有商店和铁匠铺。</p>
-          <div class="game-foot"><span class="tag">吞噬竞技</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/garden-front.html" style="--c:#74e8a6">
-          <div class="game-top">
-            <span class="game-mark">芽阵</span>
-            <span class="badge">SS</span>
-          </div>
-          <h3>芽阵前线</h3>
-          <p>塔防构筑：24 株植物、19 类敌人、六境 18 关选卡守线，四种挑战词条、无尽与每日模式。</p>
-          <div class="game-foot"><span class="tag">塔防构筑</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/tank-arena.html" style="--c:#ff7eb6">
-          <div class="game-top">
-            <span class="game-mark">霓虹</span>
-            <span class="badge">SS</span>
-          </div>
-          <h3>霓虹装甲</h3>
-          <p>坦克竞技：八种规则、六底盘六主炮、12 种局内模块、六系永久科技，支持车库存档码导入导出。</p>
-          <div class="game-foot"><span class="tag">坦克竞技</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/pulse-studio.html" style="--c:#b59bff">
-          <div class="game-top">
-            <span class="game-mark">脉冲</span>
-            <span class="badge">推荐</span>
-          </div>
-          <h3>脉冲音乐室</h3>
-          <p>自由编曲：写旋律、复制变奏、安排整曲；可保存完整工程、分享工程码，还能导出真正的 WAV。</p>
-          <div class="game-foot"><span class="tag">音乐创作</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/tiny-factory.html" style="--c:#ffb86b">
-          <div class="game-top">
-            <span class="game-mark">工区</span>
-            <span class="badge">A</span>
-          </div>
-          <h3>微型流水线</h3>
-          <p>自由建厂：种子矿区、自主产线、配方研究、筛选分流与堵塞诊断；暂停还能整机搬迁。</p>
-          <div class="game-foot"><span class="tag">自由建厂</span><span class="play-link">开始游戏</span></div>
-        </a>
-
-        <a class="game-card" href="./mini-games/development/echo-expedition.html" style="--c:#7fd7ff">
-          <div class="game-top">
-            <span class="game-mark">回声</span>
-            <span class="badge">测试版</span>
-          </div>
-          <h3>回声禁区</h3>
-          <p>回合潜入与撤离：看敌人预告避险，权衡载重与撤退，自由搜刮物资或完成灯塔行动链。</p>
-          <div class="game-foot"><span class="tag">回合潜入</span><span class="play-link">开始游戏</span></div>
-        </a>
-      </div>
-
-      <div class="collection-bar">
-        <div>
-          <b>还有 100+ 款现成网页游戏</b>
-          <span>卡牌肉鸽、塔防、自走棋、战棋、农场经营、弹幕射击、音乐、解谜……按玩法分类与评级整理。</span>
-        </div>
-        <div class="collection-actions">
-          <a class="btn btn-ghost btn-sm" href="./mini-games/index.html">查看全部 106 款 →</a>
+    <!-- LEGACY -->
+    <section style="padding-top:8px;">
+      <div class="legacy">
+        <span><b>还想换换口味？</b> 之前接入的回合制联机与开源小游戏目录还在，只是不再当主推。</span>
+        <div class="legacy-links">
+          <a class="text-link" href="./sorcerers/">Sorcerers 回合制联机 →</a>
+          <a class="text-link" href="./mini-games/index.html">开源小游戏目录（106 款）→</a>
         </div>
       </div>
     </section>
@@ -985,31 +943,12 @@
   <div class="wrap">
     <div class="footer-box">
       <div class="footer-brand">LINGLING ARCADE</div>
-      <div>本站只做成品收集与托管，不把半成品包装成“大作”。</div>
-      <div>主推《Sorcerers》by Lorgan3 · GPL-3.0 · <a href="./sorcerers/LICENSE">许可证</a> · <a href="./sorcerers/source.tar.gz">对应源码</a> · <a href="https://github.com/lorgan3/sorcerers" target="_blank" rel="noreferrer">上游仓库</a></div>
-      <div>《Mini Browser Games》by wangzifan396-wzf · MIT · <a href="./mini-games/LICENSE">许可证</a> · <a href="https://github.com/wangzifan396-wzf/mini-browser-games" target="_blank" rel="noreferrer">上游仓库</a></div>
+      <div>主推站内托管的 3D 网页版 Minecraft，其余 3D 游戏直接跳转官方现成站点。</div>
+      <div>Minecraft 网页版客户端：EaglercraftX 1.8.8（WASM-GC）by lax1dude · <a href="./eaglercraft/README.txt">版本说明</a> · <a href="https://eaglercraft.com/downloads" target="_blank" rel="noreferrer">官方下载页</a></div>
+      <div>其他游戏版权归各自作者所有；旧内容：<a href="./sorcerers/">Sorcerers（GPL-3.0）</a> · <a href="./mini-games/LICENSE">Mini Browser Games（MIT）</a></div>
     </div>
   </div>
 </footer>
-
-<script>
-  (function () {
-    var items = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) {
-      items.forEach(function (el) { el.classList.add('on'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('on');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    items.forEach(function (el) { io.observe(el); });
-  })();
-</script>
 
 </body>
 </html>
